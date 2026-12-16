@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IR Box Studio</title>
+<style>:root{--bg:#f5f6f8;--card:#fff;--ink:#14171c;--ink2:#4a5260;--ink3:#6b7280;--line:#e3e6eb;--accent:#1f5fd6;--accent-soft:#e8effc;--ok:#18794e;--warn:#b54708;--danger:#c4320a;--ir:#9aa4b2;--r:12px}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;min-height:36px}
+button:hover:not(:disabled){border-color:#c9ced6;background:#fafbfc}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#1a52bb}
+button.ghost{border-color:transparent;background:transparent}
+button.ghost:hover:not(:disabled){background:#eef0f3}
+header{height:60px;display:flex;align-items:center;gap:16px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-size:17px;letter-spacing:-.01em}
+.brand span{color:var(--ink3);font-size:13px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#eef0f3;color:var(--ink2);font-size:13px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#a0a7b3}
+.pill.on{background:#e7f5ee;color:var(--ok)}.pill.on i{background:var(--ok)}
+.pill.demo{background:#fff4e5;color:var(--warn)}.pill.demo i{background:var(--warn)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;padding:20px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+aside.card{padding:8px;align-self:start;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:8px 10px 6px}
+.slot{display:grid;grid-template-columns:30px minmax(0,1fr) 56px;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:8px;padding:6px 10px;min-height:40px;text-align:left}
+.slot:hover{background:#f1f3f6}
+.slot .n{font-variant-numeric:tabular-nums;color:var(--ink3);font-weight:600;font-size:13px}
+.slot .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.empty .nm{color:#9aa1ad}
+.slot.active{background:var(--accent-soft)}
+.slot.active .n,.slot.active .nm{color:var(--accent);font-weight:600}
+.slot svg{width:56px;height:20px}
+section.editor{display:flex;flex-direction:column;gap:20px;min-width:0}
+.top{padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.badge{width:52px;height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.namebox{display:flex;flex-direction:column;gap:2px;min-width:220px;flex:1}
+.namebox label{font-size:12px;color:var(--ink3)}
+.namebox input{border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px;font-size:22px;font-weight:650;letter-spacing:-.01em;background:transparent;width:100%;max-width:360px}
+.namebox input:hover{border-color:var(--line)}.namebox input:focus{outline:none;border-color:var(--accent);background:#fff}
+.namebox small{color:var(--ink3)}
+.toggles{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;min-height:36px}
+.sw input{appearance:none;width:38px;height:22px;border-radius:999px;background:#cfd4dc;position:relative;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw input:checked{background:var(--accent)}.sw input:checked::after{left:19px}
+.sw input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vol{display:flex;align-items:center;gap:10px}
+.vol input{width:140px;accent-color:var(--accent)}
+.vol output{min-width:28px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dirty{color:var(--warn);font-size:13px;display:none;align-items:center;gap:6px}
+.dirty.show{display:inline-flex}
+.chartcard{padding:16px 18px 12px}
+.chartcard .hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.chartcard h3,.bandsc h3,.ircard h3{margin:0;font-size:15px}
+.legend{display:flex;gap:14px;color:var(--ink2);font-size:13px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.hint{color:var(--ink3);font-size:12.5px}
+#chart{width:100%;height:330px;display:block;touch-action:none;cursor:crosshair}
+.bandsc{padding:16px 18px}
+.bands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.band{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.band.on{border-color:#b9cdf3;background:#fbfcff}
+.band .bh{display:flex;justify-content:space-between;align-items:center}
+.band .bh b{font-size:13px}
+.band label{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.band input[type=number]{width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-variant-numeric:tabular-nums}
+.band input[type=number]:disabled{background:#f4f5f7;color:#a0a7b3}
+.ircard{padding:16px 18px}
+.ircard.over{outline:2px dashed var(--accent);outline-offset:-6px;background:var(--accent-soft)}
+.irhead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}
+.irbody{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.lib{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.lib:empty{display:none}
+.lib:not(:empty)+.drop{min-height:64px}
+.lib:not(:empty)+.drop .hint{display:none}
+.irrow{display:grid;grid-template-columns:30px minmax(0,1fr) 64px auto 32px;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;cursor:pointer;background:#fff}
+.irrow:hover{border-color:#c9ced6}
+.irrow.playing{border-color:#e2731d;background:#fff8f1}
+.irrow .play{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eef0f3;color:var(--ink2);font-size:11px}
+.irrow.playing .play{background:#e2731d;color:#fff}
+.irrow .t{min-width:0}.irrow .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.irrow .t span{font-size:12px;color:var(--ink3)}
+.irrow svg{width:64px;height:22px}
+.irrow button{min-height:30px;padding:4px 10px}
+.irrow .x{padding:0;width:30px;color:var(--ink3);border-color:transparent;background:transparent;font-size:18px}
+.asidehd{display:flex;align-items:center;justify-content:space-between;padding-right:4px}
+button.small{min-height:30px;padding:4px 10px;font-size:13px;color:var(--accent)}
+.reorderbar{margin:4px 6px 8px;padding:10px;border-radius:10px;background:var(--accent-soft)}
+.reorderbar p{margin:0 0 8px}
+.slot.moving{grid-template-columns:30px minmax(0,1fr) 60px;cursor:grab}
+.slot.moving .arrows{display:flex;gap:2px}
+.slot .arrows{display:none}
+.slot .arrows span{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--ink2);font-size:12px}
+.slot .arrows span:hover{background:#e3e8f0}
+.slot.changed .n{color:var(--warn)}
+.slot.dragging{opacity:.4}
+.slot.dropbefore{box-shadow:inset 0 2px 0 var(--accent)}
+.dlgfield{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
+.dlgfield input[type=text]{padding:8px;border:1px solid var(--line);border-radius:8px}
+dialog select{margin-bottom:0}
+.drop{border:2px dashed #c9d0da;border-radius:12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;color:var(--ink2);transition:.15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.drop b{font-size:15px;color:var(--ink)}
+.irinfo{display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--ink2)}
+.irinfo dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
+.irinfo dt{color:var(--ink3)}.irinfo dd{margin:0;color:var(--ink)}
+.empty-state{padding:56px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty-state h2{margin:0;font-size:22px}
+.empty-state p{margin:0;color:var(--ink2);max-width:520px}
+.steps{text-align:left;color:var(--ink2);max-width:520px;margin:4px 0 8px;padding-left:20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14171c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
+#toast.show{opacity:1}#toast.err{background:var(--danger)}
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+dialog h3{margin:0 0 8px}dialog p{margin:0 0 16px;color:var(--ink2)}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+dialog select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
+.busy{position:fixed;inset:0;background:rgba(245,246,248,.6);display:none;place-items:center;z-index:15}
+.busy.show{display:grid}.busy div{background:#fff;border:1px solid var(--line);padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+@media (max-width:900px){main{grid-template-columns:1fr}aside.card{position:static;max-height:none}.irbody{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>IR Box Studio</b><span id="devname">M-VAVE IR Box</span></div>
+  <div class="spacer"></div>
+  <span class="pill" id="status"><i></i><span>Desconectado</span></span>
+  <button id="btnBackup" disabled>Fazer backup</button>
+  <button id="btnRestore" disabled>Restaurar backup</button><input type="file" id="restoreFile" accept=".bin" hidden>
+  <button id="btnDiag" class="ghost" disabled>Diagnóstico</button>
+  <button id="btnDemo" class="ghost">Demonstração</button>
+  <button id="btnConnect" class="primary">Conectar</button>
+</header>
+
+<div id="welcome" class="card empty-state" style="margin:20px auto;max-width:760px">
+  <h2>Conecte o seu IR Box</h2>
+  <p>O app conversa com o pedal pelo cabo USB, direto no Chrome. Nada é gravado no pedal até você mexer em algo, e nada fica salvo nele até você clicar em Salvar.</p>
+  <ol class="steps">
+    <li>Feche o CubeSuite: o Windows deixa só um programa usar o pedal por vez.</li>
+    <li>Ligue o IR Box no USB com um cabo de dados.</li>
+    <li>Clique em <b>Conectar</b> e permita o acesso MIDI quando o Chrome pedir.</li>
+  </ol>
+  <div class="actions"><button class="primary" id="btnConnect2">Conectar</button><button id="btnDemo2">Testar sem o pedal</button></div>
+</div>
+
+<main id="app" hidden>
+  <aside class="card">
+    <div class="asidehd"><h2>Presets</h2><button id="btnReorder" class="ghost small">Reorganizar</button></div>
+    <div id="reorderBar" class="reorderbar" hidden>
+      <p class="hint">Arraste os presets (ou use as setas) para mudar a ordem. Nada muda no pedal até clicar em Aplicar.</p>
+      <div class="actions"><button id="btnReorderCancel">Cancelar</button><button id="btnReorderApply" class="primary" disabled>Aplicar</button></div>
+    </div>
+    <div id="slots"></div>
+  </aside>
+  <section class="editor">
+    <div class="card top">
+      <div class="badge" id="slotBadge">--</div>
+      <div class="namebox">
+        <label for="name">Nome do preset (até 16 letras, sem acento)</label>
+        <input id="name" maxlength="16" spellcheck="false" autocomplete="off">
+        <small id="nameCount">0/16</small>
+      </div>
+      <div class="toggles">
+        <label class="sw"><input type="checkbox" id="cabOn"> Caixa (IR)</label>
+        <label class="sw"><input type="checkbox" id="eqOn"> EQ</label>
+        <div class="vol"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="127" step="1"><output id="volOut">0</output></div>
+      </div>
+      <div class="actions">
+        <span class="dirty" id="dirty">● Mudanças não salvas</span>
+        <button id="btnRevert" disabled>Descartar</button>
+        <button id="btnSaveAs" disabled>Salvar em…</button>
+        <button id="btnSave" class="primary" disabled>Salvar no slot</button>
+      </div>
+    </div>
+
+    <div class="card chartcard">
+      <div class="hd">
+        <h3>Resposta de frequência</h3>
+        <div class="legend"><span style="--c:var(--ir)">Caixa (IR)</span><span style="--c:var(--accent)">EQ</span><span style="--c:#14171c">Resultado</span><span id="lgNew" style="--c:#e2731d" hidden>IR novo</span></div>
+        <div class="spacer"></div>
+        <span class="hint">Arraste os pontos · roda do mouse muda o Q · duplo clique zera e desliga a banda</span>
+      </div>
+      <canvas id="chart" aria-label="Gráfico da resposta de frequência do IR e do EQ"></canvas>
+      <div class="hint" style="margin-top:6px">As curvas do EQ são aproximadas: o fabricante não publica a inclinação exata dos filtros.</div>
+    </div>
+
+    <div class="card bandsc">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h3>Bandas do EQ</h3><span class="hint">Ganho de −12 a +12 dB · Q de 0,1 a 16 · o EQ só soa com a chave EQ ligada</span><div class="spacer"></div><button id="btnEqReset" class="ghost">Zerar EQ</button></div>
+      <div class="bands" id="bands"></div>
+    </div>
+
+    <div class="card ircard" id="ircard">
+      <div class="irhead">
+        <h3>Biblioteca de IRs</h3>
+        <span class="hint">Arraste vários WAVs de uma vez. Clique num IR para ouvir no pedal; depois salve no preset que quiser.</span>
+        <div class="spacer"></div>
+        <label class="sw"><input type="checkbox" id="norm" checked> Normalizar volume</label>
+        <button id="btnAddIr">Adicionar arquivos</button>
+        <input type="file" id="file" accept=".wav,audio/wav,audio/*" multiple hidden>
+      </div>
+      <div class="irbody">
+        <div>
+          <div id="lib" class="lib"></div>
+          <label class="drop" id="drop" tabindex="0">
+            <b>Solte os arquivos WAV aqui</b>
+            <span>ou clique para escolher (pode selecionar vários)</span>
+            <span class="hint">Qualquer taxa (44,1, 48, 96 kHz…), mono ou estéreo. Eu converto para 44,1 kHz e 2048 amostras.</span>
+          </label>
+        </div>
+        <div class="irinfo">
+          <h3>Tocando agora</h3>
+          <dl id="irdl"></dl>
+          <p class="hint">Ouvir um IR troca só o som do preset aberto, sem salvar. Para guardar, use Salvar em… na linha do IR ou o botão Salvar lá em cima.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgP"></p><div id="dlgX"></div><div class="row" id="dlgB"></div></dialog>
+<div class="busy" id="busy"><div id="busyT">Aguarde…</div></div>
+<div id="toast" role="status"></div>
+<script>// IR Box Studio — protocol core. Port of marco-jardim/mvave-irbox-tools (MIT), docs/protocol.md.
+// Pure functions + a Device class over an abstract transport (Web MIDI or the simulator).
+'use strict';
+
+const IRB = (() => {
+  const NUM_SLOTS = 32, NAME_STRIDE = 17, NAME_TABLE_LEN = 544, NAME_MAX = 16, PRESET_LEN = 8192;
+  const HEADER_LEN = 24, CAB_ON = 17, EQ_ON = 18, IR_BLOCK = 24, LEVEL = 43, IR_OFF = 44;
+  const IR_SAMPLES = 2048, IR_RATE = 44100, IR_END = IR_OFF + IR_SAMPLES * 3, IR_BLOCK_LEN = IR_END - IR_BLOCK;
+  const EQ_OFF = 7168, EQ_LEN = 40;
+  const TYPE_DEV = 4, TYPE_USR = 5;
+  const ADDR_SLOT = 0x20000000, ADDR_SELECT = 0xE0000000, ADDR_NAMES = 0x80000000,
+    ADDR_REFRESH = 0xA0000000, ADDR_SAVE = 0xF0000000, ADDR_RAW = 0x70000000;
+  const CMD_ACK = 0x00, CMD_QUERY = 0x11, CMD_WRITE = 0x22, CMD_READ = 0x23, CMD_ERASE = 0x21;
+  const WRITE_CHUNK = 173, READ_CHUNK = 1000;
+  const PATCH = [0x70, 0x61, 0x74, 0x63, 0x68]; // "patch"
+  const CAB_MAGIC = [0x43, 0x41, 0x42, 0x00]; // "CAB\0"
+
+  // EQ band layout, offsets inside the 40-byte block (model.py EQ_BANDS)
+  const BANDS = [
+    { id: 'hpf', label: 'HP', kind: 'hpf', en: 0, freq: 38 },
+    { id: 'lowshelf', label: 'LS', kind: 'lowshelf', en: 1, freq: 32, gain: 19 },
+    ...[0, 1, 2, 3, 4].map((k) => ({ id: 'peak' + (k + 1), label: String(k + 1), kind: 'peak', en: 2 + k, freq: 22 + 2 * k, gain: 14 + k, q: 9 + k })),
+    { id: 'highshelf', label: 'HS', kind: 'highshelf', en: 7, freq: 34, gain: 20 },
+    { id: 'lpf', label: 'LP', kind: 'lpf', en: 8, freq: 36 },
+  ];
+
+  // ---- SysEx 8->7 packing (usb.md 3.1/3.2) ----
+  function encode7(raw) {
+    const out = []; let acc = 0, n = 0;
+    for (const b of raw) { acc |= b << n; n += 8; while (n >= 7) { out.push(acc & 0x7f); acc >>>= 7; n -= 7; } }
+    out.push(acc & 0x7f);
+    return out;
+  }
+  function decode7(packed) {
+    const nRaw = Math.floor((7 * packed.length) / 8), out = new Array(nRaw); let acc = 0, n = 0, k = 0;
+    for (const p of packed) { acc |= (p & 0x7f) << n; n += 7; if (n >= 8) { if (k < nRaw) out[k++] = acc & 0xff; acc >>>= 8; n -= 8; } }
+    let r = out.slice(0, k);
+    if (r.length >= 6 && r[0] === 0x00 && r[1] === 0x59) {
+      const want = 7 + (r[3] | (r[4] << 8) | (r[5] << 16));
+      if (r.length < want) throw new Error('frame truncated');
+      r = r.slice(0, want);
+    }
+    return r;
+  }
+  const wrap = (raw) => [0xf0, ...encode7(raw), 0xf7];
+  function unwrap(sx) {
+    let s = Array.from(sx); if (s[0] === 0xf0) s = s.slice(1); if (s[s.length - 1] === 0xf7) s = s.slice(0, -1);
+    return decode7(s);
+  }
+
+  const checksum = (body) => (~body.reduce((a, b) => a + b, 0)) & 0xff;
+  const u24 = (v) => [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff];
+  const u32 = (v) => [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff];
+  function frame(cmd, body) {
+    if (cmd === CMD_ERASE) throw new Error('erase (0x21) is forbidden');
+    return [0x00, 0x59, cmd, ...u24(body.length), ...body, checksum(body)];
+  }
+  const buildRead = (type, addr, len) => frame(CMD_READ, [type, ...u32(addr >>> 0), ...u24(len)]);
+  const buildWrite = (type, addr, data) => frame(CMD_WRITE, [type, ...u32(addr >>> 0), ...u24(data.length), ...data]);
+  const buildQuery = () => frame(CMD_QUERY, []);
+
+  function parse(raw) {
+    if (raw.length < 7 || raw[0] !== 0 || raw[1] !== 0x59) throw new Error('not an IR Box frame');
+    const cmd = raw[2], len = raw[3] | (raw[4] << 8) | (raw[5] << 16), body = raw.slice(6, 6 + len);
+    return { cmd, body, ok: raw[6 + len] === checksum(body) };
+  }
+
+  // ---- write allowlist (device.py check_write_target): nothing else ever leaves ----
+  function checkWrite(type, addr, data) {
+    if (!data.length) throw new Error('empty write');
+    if (type === TYPE_DEV) { const i = addr - ADDR_SELECT; if (i >= 0 && i < NUM_SLOTS && data.length === 1 && data[0] === i) return; }
+    if (type === TYPE_USR) {
+      if (addr >= 0 && addr + data.length <= PRESET_LEN) return;
+      if (addr === ADDR_REFRESH && data.length === 1 && [1, 2, 3].includes(data[0])) return;
+      const s = addr - ADDR_SAVE; if (s >= 0 && s < NUM_SLOTS && data.length === 1 && data[0] === 0) return;
+    }
+    throw new Error(`write refused: type ${type} addr 0x${(addr >>> 0).toString(16)}`);
+  }
+
+  // ---- names, header, EQ ----
+  const asciiName = (bytes) => { let s = ''; for (const b of bytes) { if (b === 0) break; if (b >= 32 && b <= 126) s += String.fromCharCode(b); } return s; };
+  function encodeName(name) {
+    const clean = cleanName(name);
+    if (!clean) throw new Error('nome vazio');
+    const f = new Array(NAME_STRIDE).fill(0); for (let i = 0; i < clean.length; i++) f[i] = clean.charCodeAt(i); return f;
+  }
+  function cleanName(s) {
+    return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '').slice(0, NAME_MAX).trimEnd();
+  }
+  const buildHeader = (nameField, cabOn, eqOn) => [...nameField, cabOn & 0xff, eqOn & 0xff, ...PATCH];
+
+  const i8 = (b) => (b > 127 ? b - 256 : b);
+  function parseEq(blk) {
+    const bands = {};
+    for (const B of BANDS) {
+      bands[B.id] = {
+        on: blk[B.en] === 1, freq: blk[B.freq] | (blk[B.freq + 1] << 8),
+        gain: B.gain != null ? i8(blk[B.gain]) / 10 : null, q: B.q != null ? blk[B.q] / 10 : null,
+      };
+    }
+    return bands;
+  }
+  function encodeEq(prev, bands) {
+    const blk = prev.slice(0, EQ_LEN);
+    for (const B of BANDS) {
+      const v = bands[B.id];
+      blk[B.en] = v.on ? 1 : 0;
+      const f = Math.round(Math.min(20000, Math.max(20, v.freq))); blk[B.freq] = f & 0xff; blk[B.freq + 1] = f >> 8;
+      if (B.gain != null) blk[B.gain] = Math.round(Math.min(12, Math.max(-12, v.gain)) * 10) & 0xff;
+      if (B.q != null) blk[B.q] = Math.max(1, Math.min(160, Math.round(v.q * 10)));
+    }
+    return blk;
+  }
+  const DEFAULT_EQ = () => {
+    const blk = new Array(EQ_LEN).fill(0); blk[21] = 0xff;
+    const set = (o, hz) => { blk[o] = hz & 0xff; blk[o + 1] = hz >> 8; };
+    [100, 400, 1000, 2000, 4000].forEach((hz, k) => { set(22 + 2 * k, hz); blk[9 + k] = 5; });
+    set(32, 80); set(34, 12000); set(36, 18000); set(38, 40); return blk;
+  };
+
+  function decodeS24(bytes) {
+    const out = new Float32Array(bytes.length / 3);
+    for (let i = 0, j = 0; i < bytes.length; i += 3, j++) { let v = bytes[i] | (bytes[i + 1] << 8) | (bytes[i + 2] << 16); if (v & 0x800000) v -= 0x1000000; out[j] = v / 8388608; }
+    return out;
+  }
+  function encodeS24(f32) {
+    const out = new Array(f32.length * 3);
+    for (let i = 0; i < f32.length; i++) { let v = Math.round(f32[i] * 8388608); v = Math.max(-8388608, Math.min(8388607, v)); v &= 0xffffff; out[3 * i] = v & 0xff; out[3 * i + 1] = (v >> 8) & 0xff; out[3 * i + 2] = (v >> 16) & 0xff; }
+    return out;
+  }
+  function buildIrBlock(samplesF32, level, cabName) {
+    const name = new Array(14).fill(0); if (cabName) { const c = cleanName(cabName).slice(0, 13); for (let i = 0; i < c.length; i++) name[i] = c.charCodeAt(i); }
+    return [...CAB_MAGIC, ...name, 0x02, level & 0xff, ...encodeS24(samplesF32)];
+  }
+  function parsePreset(blk) {
+    return {
+      name: asciiName(blk.slice(0, NAME_STRIDE)), cabOn: blk[CAB_ON] === 1, eqOn: blk[EQ_ON] === 1, level: blk[LEVEL],
+      ir: decodeS24(blk.slice(IR_OFF, IR_END)), eqRaw: blk.slice(EQ_OFF, EQ_OFF + EQ_LEN), eq: parseEq(blk.slice(EQ_OFF, EQ_OFF + EQ_LEN)),
+      cabName: asciiName(blk.slice(28, 42)),
+    };
+  }
+
+  // ---- Device over a transport: transport.request(rawFrame) -> Promise<rawReplyFrame> ----
+  class Device {
+    constructor(transport, log = () => {}) { this.t = transport; this.log = log; this.queue = Promise.resolve(); }
+    _serial(fn) { const p = this.queue.then(fn, fn); this.queue = p.catch(() => {}); return p; }
+    async _xfer(raw) { return parse(await this.t.request(raw)); }
+    query() { return this._serial(async () => { const r = await this._xfer(buildQuery()); return asciiName(r.body.slice(0, 16)); }); }
+    async _read1(type, addr, len) {
+      const r = await this._xfer(buildRead(type, addr, len));
+      if (r.cmd === CMD_ACK) throw new Error(`leitura recusada (status ${r.body[0]})`);
+      if (r.cmd !== CMD_READ || !r.ok) throw new Error('resposta de leitura inválida');
+      const data = r.body.slice(8); if (data.length !== len) throw new Error('leitura com tamanho errado'); return data;
+    }
+    read(type, addr, len) {
+      return this._serial(async () => {
+        if (addr === ADDR_NAMES) return this._read1(type, addr, len); // one request only (quirk 2)
+        const out = []; for (let o = 0; o < len; o += READ_CHUNK) out.push(...(await this._read1(type, addr + o, Math.min(READ_CHUNK, len - o)))); return out;
+      });
+    }
+    write(type, addr, data) {
+      checkWrite(type, addr, data);
+      return this._serial(async () => {
+        for (let o = 0; o < data.length; o += WRITE_CHUNK) {
+          const r = await this._xfer(buildWrite(type, addr + o, data.slice(o, o + WRITE_CHUNK)));
+          if (r.cmd !== CMD_ACK || !r.ok || r.body[0] !== 0) throw new Error(`o IR Box recusou a escrita em 0x${((addr + o) >>> 0).toString(16)}`);
+        }
+      });
+    }
+    refresh(mode) { return this.write(TYPE_USR, ADDR_REFRESH, [mode]); }
+    async names() { const t = await this.read(TYPE_USR, ADDR_NAMES, NAME_TABLE_LEN); return Array.from({ length: NUM_SLOTS }, (_, i) => asciiName(t.slice(i * NAME_STRIDE, (i + 1) * NAME_STRIDE))); }
+    async activeSlot() { return (await this.read(TYPE_DEV, ADDR_SLOT, 1))[0]; }
+    async workingCopy() { return this.read(TYPE_USR, 0, PRESET_LEN); }
+    async rawSlot(i) { return this.read(TYPE_USR, ADDR_RAW + i * PRESET_LEN, PRESET_LEN); } // read-only flash window
+    async rawSlotParts(i) { // header + IR + EQ only, fewer bytes for the list view
+      const base = ADDR_RAW + i * PRESET_LEN, a = await this.read(TYPE_USR, base, IR_END), e = await this.read(TYPE_USR, base + EQ_OFF, EQ_LEN);
+      const blk = new Array(PRESET_LEN).fill(0xff); a.forEach((b, k) => (blk[k] = b)); e.forEach((b, k) => (blk[EQ_OFF + k] = b)); return blk;
+    }
+    async select(i) {
+      await this.write(TYPE_DEV, ADDR_SELECT + i, [i]); await sleep(200);
+      const got = await this.activeSlot(); if (got !== i) throw new Error(`pedi o slot ${i + 1}, o IR Box está no ${got + 1}`);
+    }
+    async setVolume(v) { await this.write(TYPE_USR, LEVEL, [v & 0x7f]); await this.refresh(3); }
+    async setCab(on) { await this.write(TYPE_USR, CAB_ON, [on ? 1 : 0]); await this.refresh(1); }
+    async setEqOn(on) { await this.write(TYPE_USR, EQ_ON, [on ? 1 : 0]); await this.refresh(1); }
+    async setEq(blk) { await this.write(TYPE_USR, EQ_OFF, blk); await this.refresh(2); }
+    async loadIr(samples, level, cabName) {
+      const block = buildIrBlock(samples, level, cabName);
+      await this.write(TYPE_USR, IR_BLOCK, block); await this.refresh(1);
+      const back = await this.read(TYPE_USR, IR_BLOCK, IR_BLOCK_LEN);
+      if (back.some((b, k) => b !== block[k])) throw new Error('o IR conferido não bate com o enviado');
+    }
+    async writeWorking(blk) { // header + IR block + EQ, then apply (restore_blocks)
+      await this.write(TYPE_USR, 0, blk.slice(0, HEADER_LEN));
+      await this.write(TYPE_USR, IR_BLOCK, blk.slice(IR_BLOCK, IR_END));
+      await this.write(TYPE_USR, EQ_OFF, blk.slice(EQ_OFF, EQ_OFF + EQ_LEN));
+      for (const m of [1, 2, 3]) await this.refresh(m);
+    }
+    // Save the working copy of the ACTIVE slot (the only tested path)
+    async saveActive(slot, name) {
+      const active = await this.activeSlot(); if (active !== slot) throw new Error('só salvo no slot ativo');
+      const head = await this.read(TYPE_USR, 0, HEADER_LEN);
+      const header = buildHeader(encodeName(name || asciiName(head.slice(0, NAME_STRIDE)) || `Slot ${slot + 1}`), head[CAB_ON], head[EQ_ON]);
+      await this.write(TYPE_USR, 0, header);
+      const expected = await this.workingCopy();
+      await this.write(TYPE_USR, ADDR_SAVE + slot, [0]); await sleep(500);
+      const nm = (await this.names())[slot]; if (nm !== asciiName(header.slice(0, NAME_STRIDE))) throw new Error('a tabela de nomes não confirmou o salvamento');
+      await this.select((slot + 1) % NUM_SLOTS); await this.select(slot); // reload from flash and compare
+      const got = await this.workingCopy();
+      for (const [a, b] of [[0, HEADER_LEN], [IR_BLOCK, IR_END], [EQ_OFF, EQ_OFF + EQ_LEN]])
+        for (let k = a; k < b; k++) if (got[k] !== expected[k]) throw new Error('o slot salvo não confere depois de recarregar');
+    }
+    // Copy a preset block to slot i (select, write, apply, save) — used by "Salvar em…"
+    async saveBlockTo(slot, blk, name) { await this.select(slot); await this.writeWorking(blk); await this.saveActive(slot, name); }
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  return {
+    NUM_SLOTS, NAME_MAX, PRESET_LEN, IR_SAMPLES, IR_RATE, EQ_OFF, EQ_LEN, HEADER_LEN, IR_BLOCK, IR_END, LEVEL, CAB_ON, EQ_ON, NAME_STRIDE,
+    TYPE_DEV, TYPE_USR, ADDR_NAMES, ADDR_RAW, ADDR_SLOT, ADDR_SELECT, ADDR_SAVE, ADDR_REFRESH, CMD_READ, CMD_WRITE, CMD_ACK, CMD_QUERY,
+    BANDS, encode7, decode7, wrap, unwrap, checksum, buildRead, buildWrite, buildQuery, parse, checkWrite, asciiName, encodeName, cleanName,
+    buildHeader, parseEq, encodeEq, DEFAULT_EQ, decodeS24, encodeS24, buildIrBlock, parsePreset, Device, sleep,
+  };
+})();
+if (typeof module !== 'undefined') module.exports = IRB;
+</script>
+<script>// Frequency responses for the chart: IR magnitude (FFT) and approximate EQ biquads (RBJ cookbook).
+'use strict';
+const DSP = (() => {
+  const FS = 44100;
+  function fft(re, im) { // in-place radix-2
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const a = (-2 * Math.PI) / len, wr = Math.cos(a), wi = Math.sin(a);
+      for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) { const ur = re[i + k], ui = im[i + k], vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+          re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } }
+    }
+  }
+  // IR magnitude in dB at the given frequencies, 1/6-octave smoothed, zero-padded to 8192 points
+  function irResponse(ir, freqs) {
+    const N = 8192, re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < ir.length && i < N; i++) re[i] = ir[i];
+    fft(re, im);
+    const pow = new Float64Array(N / 2); for (let k = 0; k < N / 2; k++) pow[k] = re[k] * re[k] + im[k] * im[k];
+    const df = FS / N;
+    return freqs.map((f) => {
+      const lo = Math.max(1, Math.floor((f * Math.pow(2, -1 / 12)) / df)), hi = Math.min(N / 2 - 1, Math.ceil((f * Math.pow(2, 1 / 12)) / df));
+      let s = 0; for (let k = lo; k <= hi; k++) s += pow[k]; return 10 * Math.log10(s / (hi - lo + 1) + 1e-12);
+    });
+  }
+  function coeffs(kind, f, gain, q) {
+    const A = Math.pow(10, gain / 40), w = (2 * Math.PI * f) / FS, cw = Math.cos(w), sw = Math.sin(w);
+    let b0, b1, b2, a0, a1, a2;
+    if (kind === 'peak') { const al = sw / (2 * q); b0 = 1 + al * A; b1 = -2 * cw; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cw; a2 = 1 - al / A; }
+    else if (kind === 'lowshelf' || kind === 'highshelf') {
+      const al = (sw / 2) * Math.SQRT2, s = 2 * Math.sqrt(A) * al, sg = kind === 'lowshelf' ? 1 : -1;
+      b0 = A * ((A + 1) - sg * (A - 1) * cw + s); b1 = sg * 2 * A * ((A - 1) - sg * (A + 1) * cw); b2 = A * ((A + 1) - sg * (A - 1) * cw - s);
+      a0 = (A + 1) + sg * (A - 1) * cw + s; a1 = -sg * 2 * ((A - 1) + sg * (A + 1) * cw); a2 = (A + 1) + sg * (A - 1) * cw - s;
+    } else { const al = sw / (2 * Math.SQRT1_2); if (kind === 'hpf') { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; } else { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; } a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al; }
+    return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+  }
+  function bandDb(kind, f0, gain, q, f) {
+    const [b0, b1, b2, a1, a2] = coeffs(kind, f0, gain || 0, q || 0.707), w = (2 * Math.PI * f) / FS;
+    const c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+    const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2), dr = 1 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di) + 1e-20);
+  }
+  function eqResponse(bands, defs, freqs, eqOn) {
+    return freqs.map((f) => { if (!eqOn) return 0; let s = 0; for (const B of defs) { const v = bands[B.id]; if (v.on) s += bandDb(B.kind, v.freq, v.gain, v.q, f); } return s; });
+  }
+  const logFreqs = (n = 240) => Array.from({ length: n }, (_, i) => 20 * Math.pow(1000, i / (n - 1)));
+
+  // WAV/any audio file -> 2048 samples at 44.1 kHz (browser resampler), mono mix, fade if cut, optional peak normalize
+  async function convertFile(file, { normalize = true } = {}) {
+    const buf = await file.arrayBuffer();
+    const head = new DataView(buf.slice(0, 64));
+    let srcRate = null, srcFrames = null;
+    try { if (head.getUint32(0, false) === 0x52494646) srcRate = head.getUint32(24, true); } catch (e) { /* not a plain RIFF header */ }
+    const probe = new OfflineAudioContext(1, 1, 44100);
+    const audio = await probe.decodeAudioData(buf.slice(0));
+    srcFrames = Math.round(audio.duration * (srcRate || audio.sampleRate));
+    const ch = audio.numberOfChannels, n = audio.length, mono = new Float32Array(n);
+    for (let c = 0; c < ch; c++) { const d = audio.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
+    const out = new Float32Array(2048); out.set(mono.subarray(0, 2048));
+    let cut = false, total = 0, kept = 0; for (let i = 0; i < n; i++) { const e = mono[i] * mono[i]; total += e; if (i < 2048) kept += e; }
+    const lostPct = total > 0 ? (100 * (total - kept)) / total : 0;
+    if (n > 2048 && lostPct > 0.001) { cut = true; for (let i = 0; i < 128; i++) out[2047 - i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / 128); }
+    let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));
+    if (peak === 0) throw new Error('o arquivo está em silêncio');
+    const g = normalize ? 0.9999 / peak : Math.min(1, 0.9999 / peak); for (let i = 0; i < 2048; i++) out[i] *= g;
+    return { samples: out, srcRate: srcRate || audio.sampleRate, srcMs: (srcFrames / (srcRate || audio.sampleRate)) * 1000, channels: ch, cut, lostPct, gainDb: 20 * Math.log10(g) };
+  }
+  return { irResponse, eqResponse, bandDb, logFreqs, convertFile, FS };
+})();
+if (typeof module !== 'undefined') module.exports = DSP;
+</script>
+<script>// Simulated IR Box for testing without the pedal. Behaves like docs/protocol.md describes.
+'use strict';
+function makeSimulator(IRB, opts = {}) {
+  const P = IRB.PRESET_LEN, names0 = opts.names || [];
+  const flash = [];
+  function fakeIr(seed) { // decaying noise with a low resonance, like a bass cab
+    const out = new Float32Array(IRB.IR_SAMPLES); let s = seed * 9301 + 49297;
+    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280) * 2 - 1;
+    for (let i = 0; i < out.length; i++) { const t = i / 44100; out[i] = (i === 2 ? 0.9 : 0) + Math.exp(-t * 180) * (0.5 * rnd() + 0.4 * Math.sin(2 * Math.PI * (70 + seed * 7) * t)); }
+    let m = 0; out.forEach((v) => (m = Math.max(m, Math.abs(v)))); return out.map((v) => v / m);
+  }
+  for (let i = 0; i < IRB.NUM_SLOTS; i++) {
+    const blk = new Array(P).fill(0xff);
+    const name = names0[i] || (i < 25 ? `Guitar Cab ${i + 1}` : `Bass Cab ${i - 24}`);
+    IRB.buildHeader(IRB.encodeName(name), 1, 0).forEach((b, k) => (blk[k] = b));
+    IRB.buildIrBlock(fakeIr(opts.seeds ? opts.seeds[i] : i + 1), 100, '').forEach((b, k) => (blk[IRB.IR_BLOCK + k] = b));
+    IRB.DEFAULT_EQ().forEach((b, k) => (blk[IRB.EQ_OFF + k] = b));
+    flash.push(blk);
+  }
+  let active = opts.active ?? 0, work = flash[active].slice();
+  const log = [];
+  const ack = (st) => IRB.parse ? [0x00, 0x59, 0x00, 1, 0, 0, st, (~st) & 0xff] : null;
+  function names() { const t = []; for (let i = 0; i < 32; i++) t.push(...flash[i].slice(0, 17)); return t; }
+  function reply(raw) {
+    const f = IRB.parse(raw); log.push(f);
+    if (!f.ok) return ack(1);
+    if (f.cmd === 0x21) throw new Error('SIM: erase received!');
+    if (f.cmd === IRB.CMD_QUERY) { const body = [...'IR-BOX_SIM'].map((c) => c.charCodeAt(0)); while (body.length < 27) body.push(0); return [0, 0x59, 0x11, 27, 0, 0, ...body, IRB.checksum(body)]; }
+    const type = f.body[0], addr = (f.body[1] | (f.body[2] << 8) | (f.body[3] << 16) | (f.body[4] << 24)) >>> 0, len = f.body[5] | (f.body[6] << 8) | (f.body[7] << 16);
+    if (f.cmd === IRB.CMD_READ) {
+      let data;
+      if (type === 4 && addr === IRB.ADDR_SLOT && len === 1) data = [active];
+      else if (type === 5 && addr === IRB.ADDR_NAMES) data = names().slice(0, len);
+      else if (type === 5 && addr + len <= P) data = work.slice(addr, addr + len);
+      else if (type === 5 && addr >= IRB.ADDR_RAW && addr < IRB.ADDR_RAW + 32 * P) { const o = addr - IRB.ADDR_RAW, s = Math.floor(o / P), off = o % P; data = flash[s].slice(off, off + len); }
+      else if (type === 4 || type === 5) data = new Array(len).fill(0xff);
+      else return ack(1);
+      const body = [...f.body.slice(0, 8), ...data];
+      return [0, 0x59, 0x23, ...[body.length & 0xff, (body.length >> 8) & 0xff, body.length >> 16], ...body, IRB.checksum(body)];
+    }
+    if (f.cmd === IRB.CMD_WRITE) {
+      const data = f.body.slice(8);
+      IRB.checkWrite(type, addr, data);
+      if (type === 4) { active = data[0]; work = flash[active].slice(); }
+      else if (addr === IRB.ADDR_REFRESH) { /* applied */ }
+      else if (addr >= IRB.ADDR_SAVE) { const s = addr - IRB.ADDR_SAVE; flash[s] = work.slice(); }
+      else data.forEach((b, k) => (work[addr + k] = b));
+      return ack(0);
+    }
+    return ack(1);
+  }
+  return {
+    log, flash: () => flash, get active() { return active; },
+    request: async (raw) => { await new Promise((r) => setTimeout(r, opts.delay ?? 1)); return reply(raw); },
+  };
+}
+if (typeof module !== 'undefined') module.exports = makeSimulator;
+</script>
+<script>'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const S = { dev: null, mode: 'off', names: [], active: 0, w: null, eqRaw: null, dirty: false, thumbs: {}, irDb: null, newIr: null, transport: null };
+  const FREQS = DSP.logFreqs(260);
+  const DEMO_NAMES = ['Ampeg B15', 'Ampeg 1x15+4x10', 'Ampeg SVT810e', 'EBS 410', 'EVM 112BE', 'Hartke 410xl', 'Mesa RR215', 'Sunn 215 SL', 'TC 410 SL', 'Celest V30 1x12', 'Ampeg SVT810 421', 'Ampeg SVT810 U47', 'Hartke 45xl TC30', 'Hartke 45xl 4038', ...Array(18).fill('------')];
+
+  // ---------- small UI helpers ----------
+  let toastT; function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => (t.className = ''), err ? 6000 : 2600); }
+  function busy(msg) { $('busyT').textContent = msg || 'Aguarde…'; $('busy').classList.toggle('show', !!msg); }
+  function ask(title, text, buttons, extra) {
+    return new Promise((res) => {
+      const d = $('dlg'); $('dlgT').textContent = title; $('dlgP').textContent = text; $('dlgX').replaceChildren(...(extra ? [extra] : []));
+      $('dlgB').replaceChildren(...buttons.map(([label, val, cls]) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = () => { d.close(); res(val); }; return b; }));
+      d.oncancel = () => res(null); d.showModal();
+    });
+  }
+  async function guard(label, fn) { try { if (label) busy(label); return await fn(); } catch (e) { console.error(e); toast(e.message || String(e), true); } finally { if (label) busy(null); } }
+  function setStatus(kind, text) { const p = $('status'); p.className = 'pill ' + (kind || ''); p.querySelector('span').textContent = text; }
+  function setDirty(v) { S.dirty = v; $('dirty').classList.toggle('show', v); $('btnRevert').disabled = !v; }
+
+  // ---------- Web MIDI transport ----------
+  class MidiTransport {
+    constructor(input, output) { this.in = input; this.out = output; this.pending = null; input.onmidimessage = (e) => this._rx(e.data); }
+    _rx(data) {
+      if (data[0] !== 0xf0 || !this.pending) return;
+      let raw; try { raw = IRB.unwrap(data); } catch (e) { return; }
+      if (raw[0] !== 0 || raw[1] !== 0x59) return;
+      const p = this.pending; this.pending = null; clearTimeout(p.timer); p.res(raw);
+    }
+    request(raw, timeout = 2000) {
+      return new Promise((res, rej) => {
+        this.pending = { res, timer: setTimeout(() => { this.pending = null; rej(new Error('o IR Box não respondeu (cabo, porta ou CubeSuite aberto?)')); }, timeout) };
+        this.out.send(IRB.wrap(raw));
+      });
+    }
+    close() { this.in.onmidimessage = null; try { this.in.close(); this.out.close(); } catch (e) { /* ignore */ } }
+  }
+  async function connectMidi() {
+    if (!navigator.requestMIDIAccess) throw new Error('Este navegador não tem Web MIDI. Use o Google Chrome ou o Edge no computador.');
+    let access; try { access = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { throw new Error('O Chrome não liberou o acesso MIDI. Clique no cadeado da barra de endereço e permita "Dispositivos MIDI".'); }
+    const outs = [...access.outputs.values()], ins = [...access.inputs.values()];
+    if (!outs.length || !ins.length) throw new Error('Nenhum dispositivo MIDI encontrado. O IR Box está ligado com um cabo de dados?');
+    const score = (p) => (/ir.?box|usb.?midi/i.test(p.name) ? 0 : 1);
+    outs.sort((a, b) => score(a) - score(b)); ins.sort((a, b) => score(a) - score(b));
+    for (const o of outs) for (const i of ins) {
+      const t = new MidiTransport(i, o);
+      try { const r = IRB.parse(await t.request(IRB.buildQuery(), 700)); const nm = IRB.asciiName(r.body.slice(0, 16)); if (/IR-?BOX/i.test(nm)) return { t, name: nm }; } catch (e) { /* try next pair */ }
+      t.close();
+    }
+    throw new Error('Não achei o IR Box. Feche o CubeSuite (ele prende a porta USB) e tente de novo.');
+  }
+
+  // ---------- connect / load ----------
+  async function start(mode) {
+    if (S.transport && S.transport.close) S.transport.close();
+    if (mode === 'demo') { S.transport = makeSimulator(IRB, { names: DEMO_NAMES, active: 11, delay: 2, seeds: DEMO_NAMES.map((_, i) => Math.min(i, 13) + 1) }); S.devName = 'IR-BOX (simulado)'; }
+    else { const c = await connectMidi(); S.transport = c.t; S.devName = c.name; }
+    S.mode = mode; S.dev = new IRB.Device(S.transport); S.thumbs = {};
+    $('welcome').hidden = true; $('app').hidden = false;
+    setStatus(mode === 'demo' ? 'demo' : 'on', mode === 'demo' ? 'Simulação (sem pedal)' : 'Conectado');
+    $('devname').textContent = S.devName + (mode === 'demo' ? ' · nada aqui vai para o pedal' : '');
+    $('btnDiag').disabled = false; $('btnConnect').textContent = mode === 'demo' ? 'Conectar o pedal' : 'Reconectar';
+    S.names = await S.dev.names(); S.active = await S.dev.activeSlot(); S.reorder = null;
+    renderSlots(); await loadWorking(); await checkRawWindow(); loadThumbs();
+  }
+  // The list thumbnails, backup, reorder and restore read the flash window. Before trusting it, compare the
+  // active slot read through the window with the same slot read through the working copy.
+  const sameRegions = (a, b) => {
+    if (IRB.asciiName(a.slice(0, IRB.NAME_STRIDE)) !== IRB.asciiName(b.slice(0, IRB.NAME_STRIDE))) return false;
+    for (const [x, y] of [[IRB.CAB_ON, IRB.HEADER_LEN], [IRB.IR_BLOCK, IRB.IR_END], [IRB.EQ_OFF, IRB.EQ_OFF + IRB.EQ_LEN]]) for (let k = x; k < y; k++) if (a[k] !== b[k]) return false;
+    return true;
+  };
+  async function checkRawWindow() {
+    const raw = await S.dev.rawSlotParts(S.active), work = await S.dev.workingCopy();
+    S.rawOk = sameRegions(raw, work);
+    for (const id of ['btnBackup', 'btnRestore', 'btnReorder']) $(id).disabled = !S.rawOk;
+    if (!S.rawOk) toast('O preset aberto tem mudanças no pedal que não foram salvas. Backup, restaurar e reorganizar ficam desligados até você abrir outro slot.', true);
+    return S.rawOk;
+  }
+  async function loadWorking() {
+    const blk = await S.dev.workingCopy(); const p = IRB.parsePreset(blk);
+    S.w = { name: p.name, cabOn: p.cabOn, eqOn: p.eqOn, level: p.level, ir: p.ir, eq: p.eq }; S.eqRaw = p.eqRaw; S.newIr = null; if (S.lib) renderLib();
+    S.irDb = normIr(DSP.irResponse(S.w.ir, FREQS)); setDirty(false); renderEditor(); renderIrInfo();
+    S.thumbs[S.active] = thumbPath(S.w.ir); renderSlots();
+  }
+  async function loadThumbs() {
+    for (let i = 0; i < IRB.NUM_SLOTS; i++) {
+      if (S.thumbs[i] || !S.dev || !S.rawOk) continue;
+      try { const p = IRB.parsePreset(await S.dev.rawSlotParts(i)); S.thumbs[i] = thumbPath(p.ir); renderSlots(); } catch (e) { return; }
+    }
+  }
+  function normIr(db) { // 0 dB = average of 200 Hz–2 kHz
+    let s = 0, n = 0; FREQS.forEach((f, i) => { if (f >= 200 && f <= 2000) { s += db[i]; n++; } }); const m = s / n; return db.map((v) => v - m);
+  }
+  function thumbPath(ir) {
+    const fr = DSP.logFreqs(28).map((f) => f * 2).filter((f) => f <= 10000), db = normIr(DSP.irResponse(ir, FREQS));
+    const at = (f) => { let k = FREQS.findIndex((x) => x >= f); if (k < 0) k = FREQS.length - 1; return db[k]; };
+    return fr.map((f, i) => `${i ? 'L' : 'M'}${((i / (fr.length - 1)) * 56).toFixed(1)},${(10 - Math.max(-9, Math.min(9, at(f) / 2.5))).toFixed(1)}`).join('');
+  }
+
+  // ---------- slot list ----------
+  const isEmpty = (nm) => !nm || /^[-\s]*$/.test(nm);
+  function renderSlots() {
+    const box = $('slots'), R = S.reorder;
+    const order = R ? R.order : S.names.map((_, i) => i);
+    box.replaceChildren(...order.map((src, pos) => {
+      const nm = S.names[src], b = document.createElement(R ? 'div' : 'button');
+      const act = R ? src === S.active : pos === S.active;
+      b.className = 'slot' + (act ? ' active' : '') + (isEmpty(nm) ? ' empty' : '') + (R ? ' moving' : '') + (R && src !== pos ? ' changed' : '');
+      if (!R) b.setAttribute('aria-current', act ? 'true' : 'false');
+      b.innerHTML = `<span class="n">${String(pos + 1).padStart(2, '0')}</span><span class="nm"></span>` + (R
+        ? `<span class="arrows"><span role="button" tabindex="0" aria-label="Subir" data-d="-1">▲</span><span role="button" tabindex="0" aria-label="Descer" data-d="1">▼</span></span>`
+        : `<svg viewBox="0 0 56 20" aria-hidden="true"><path d="${S.thumbs[src] || ''}" fill="none" stroke="${act ? '#1f5fd6' : '#a3abb8'}" stroke-width="1.4"/></svg>`);
+      b.querySelector('.nm').textContent = (nm || '(vazio)') + (R && src !== pos ? `  (era ${src + 1})` : '');
+      if (!R) { b.onclick = () => selectSlot(pos); return b; }
+      b.querySelectorAll('.arrows span').forEach((a) => { const go = (e) => { e.stopPropagation(); moveSlot(pos, pos + +a.dataset.d); }; a.onclick = go; a.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') go(e); }; });
+      b.draggable = true;
+      b.ondragstart = (e) => { R.drag = pos; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(pos)); };
+      b.ondragend = () => { R.drag = null; renderSlots(); };
+      b.ondragover = (e) => { if (R.drag == null) return; e.preventDefault(); box.querySelectorAll('.dropbefore').forEach((x) => x.classList.remove('dropbefore')); b.classList.add('dropbefore'); };
+      b.ondrop = (e) => { e.preventDefault(); if (R.drag != null) moveSlot(R.drag, pos); };
+      return b;
+    }));
+    if (R) { const n = R.order.filter((s, p) => s !== p).length; $('btnReorderApply').disabled = !n; $('btnReorderApply').textContent = n ? `Aplicar (${n} slots mudam)` : 'Aplicar'; }
+  }
+  function moveSlot(from, to) {
+    const o = S.reorder.order; if (to < 0 || to >= o.length || from === to) return;
+    const [x] = o.splice(from, 1); o.splice(to, 0, x); renderSlots();
+  }
+  $('btnReorder').onclick = async () => {
+    if (S.dirty) { toast('Salve ou descarte as mudanças do preset aberto antes de reorganizar.', true); return; }
+    S.reorder = { order: S.names.map((_, i) => i), drag: null }; $('reorderBar').hidden = false; $('btnReorder').hidden = true; renderSlots();
+  };
+  const endReorder = () => { S.reorder = null; $('reorderBar').hidden = true; $('btnReorder').hidden = false; renderSlots(); };
+  $('btnReorderCancel').onclick = endReorder;
+  $('btnReorderApply').onclick = async () => {
+    const order = S.reorder.order.slice(), n = order.filter((s, p) => s !== p).length;
+    const r = await ask('Aplicar a nova ordem?', `Vou regravar ${n} slots no pedal (leva uns ${Math.ceil(n * 3)} segundos). Antes disso eu baixo um backup completo automaticamente. Não desligue o pedal nem o cabo até terminar.`, [['Cancelar', null], ['Aplicar', 'ok', 'primary']]);
+    if (r !== 'ok') return;
+    const blocks = await guard('Lendo os 32 presets…', () => readAll(true)); if (!blocks) return;
+    const plan = order.map((src, pos) => ({ pos, blk: blocks[src], name: S.names[src] })).filter((x, pos) => order[pos] !== pos);
+    const wasActive = order.indexOf(S.active);
+    const ok = await writeSlots(plan, 'reorganizar');
+    const oldThumbs = S.thumbs; S.thumbs = {}; if (ok) order.forEach((src, pos) => { if (oldThumbs[src]) S.thumbs[pos] = oldThumbs[src]; });
+    endReorder();
+    await guard('Recarregando…', async () => { await S.dev.select(ok ? wasActive : S.active); S.active = ok ? wasActive : S.active; S.names = await S.dev.names(); await loadWorking(); });
+    loadThumbs();
+    if (ok) toast('Nova ordem gravada e conferida.');
+  };
+  // read every slot through the flash window, checked against the working copy of the active slot
+  async function readAll(download) {
+    await S.dev.select(S.active); // drop any live edits from the working copy
+    const blocks = [];
+    for (let i = 0; i < IRB.NUM_SLOTS; i++) { busy(`Lendo o preset ${i + 1} de 32…`); blocks.push(await S.dev.rawSlot(i)); }
+    if (!sameRegions(blocks[S.active], await S.dev.workingCopy())) throw new Error('A leitura da memória não confere com o pedal. Parei sem gravar nada.');
+    if (download) {
+      const all = new Uint8Array(IRB.NUM_SLOTS * IRB.PRESET_LEN); blocks.forEach((b, i) => all.set(b, i * IRB.PRESET_LEN));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([all], { type: 'application/octet-stream' }));
+      a.download = `irbox-backup-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}${S.mode === 'demo' ? '-SIMULADO' : ''}.bin`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    return blocks;
+  }
+  // write [{pos, blk, name}] slot by slot; every save is verified by saveActive
+  async function writeSlots(plan, what) {
+    let done = 0;
+    try {
+      for (const p of plan) { busy(`Gravando o slot ${p.pos + 1} (${done + 1} de ${plan.length})…`); await S.dev.saveBlockTo(p.pos, p.blk, isEmpty(p.name) ? p.name || '------' : p.name); done++; }
+      return true;
+    } catch (e) {
+      console.error(e);
+      await ask('Parei no meio', `Deu erro ao ${what} no slot ${plan[done].pos + 1} (${e.message}). ${done} de ${plan.length} slots já foram gravados. O backup que baixei agora há pouco tem tudo como estava: use Restaurar backup para voltar.`, [['Entendi', 1, 'primary']]);
+      return false;
+    } finally { busy(null); }
+  }
+  $('btnRestore').onclick = () => { if (S.dirty) { toast('Salve ou descarte as mudanças do preset aberto antes.', true); return; } $('restoreFile').click(); };
+  $('restoreFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (buf.length !== IRB.NUM_SLOTS * IRB.PRESET_LEN) return toast('Esse arquivo não é um backup do IR Box Studio (tamanho diferente).', true);
+    const want = Array.from({ length: IRB.NUM_SLOTS }, (_, i) => Array.from(buf.subarray(i * IRB.PRESET_LEN, (i + 1) * IRB.PRESET_LEN)));
+    if (want.some((b) => b[17] > 1 || b[18] > 1 || IRB.asciiName(b.slice(24, 28)) !== 'CAB')) return toast('Esse arquivo não parece um backup válido. Não gravei nada.', true);
+    const cur = await guard('Comparando com o pedal…', () => readAll(false)); if (!cur) return;
+    const plan = want.map((blk, pos) => ({ pos, blk, name: IRB.asciiName(blk.slice(0, IRB.NAME_STRIDE)) })).filter((p) => !sameRegions(p.blk, cur[p.pos]));
+    if (!plan.length) return toast('O pedal já está igual ao backup. Nada a fazer.');
+    const r = await ask('Restaurar backup?', `${plan.length} slots estão diferentes do backup "${f.name}" e vão ser regravados: ${plan.map((p) => p.pos + 1).join(', ')}.`, [['Cancelar', null], ['Restaurar', 'ok', 'primary']]);
+    if (r !== 'ok') return;
+    const ok = await writeSlots(plan, 'restaurar');
+    S.thumbs = {};
+    await guard('Recarregando…', async () => { await S.dev.select(S.active); S.names = await S.dev.names(); await loadWorking(); });
+    loadThumbs(); if (ok) toast('Backup restaurado e conferido.');
+  };
+  async function selectSlot(i) {
+    if (i === S.active && !S.dirty) return;
+    if (S.dirty) {
+      const r = await ask('Mudanças não salvas', `O slot ${S.active + 1} tem mudanças que ainda não foram salvas. Se trocar de slot, elas se perdem.`, [['Cancelar', 'c'], ['Descartar e trocar', 'd'], ['Salvar e trocar', 's', 'primary']]);
+      if (r === 's') { const ok = await doSave(); if (!ok) return; } else if (r !== 'd') return;
+    }
+    await guard(`Abrindo o slot ${i + 1}…`, async () => { await S.dev.select(i); S.active = i; await loadWorking(); if (!S.rawOk && await checkRawWindow()) { toast('Leitura da memória conferida. Backup, restaurar e reorganizar liberados.'); loadThumbs(); } });
+  }
+
+  // ---------- editor ----------
+  function renderEditor() {
+    const w = S.w; $('slotBadge').textContent = String(S.active + 1).padStart(2, '0');
+    $('name').value = w.name; $('nameCount').textContent = `${w.name.length}/16`;
+    $('cabOn').checked = w.cabOn; $('eqOn').checked = w.eqOn; $('vol').value = w.level; $('volOut').textContent = w.level;
+    $('btnSave').textContent = `Salvar no slot ${S.active + 1}`; $('btnSave').disabled = false; $('btnSaveAs').disabled = false;
+    renderBands(); drawChart();
+  }
+  const BAND_NAMES = { hpf: 'Passa-altas', lowshelf: 'Grave (shelf)', peak1: 'Banda 1', peak2: 'Banda 2', peak3: 'Banda 3', peak4: 'Banda 4', peak5: 'Banda 5', highshelf: 'Agudo (shelf)', lpf: 'Passa-baixas' };
+  function renderBands() {
+    $('bands').replaceChildren(...IRB.BANDS.map((B) => {
+      const v = S.w.eq[B.id], d = document.createElement('div'); d.className = 'band' + (v.on ? ' on' : '');
+      d.innerHTML = `<div class="bh"><b>${BAND_NAMES[B.id]}</b><label class="sw" style="min-height:0"><input type="checkbox" ${v.on ? 'checked' : ''} aria-label="Ligar ${BAND_NAMES[B.id]}"></label></div>
+        <label>Hz<input type="number" min="20" max="20000" step="1" data-k="freq" value="${v.freq}" ${v.on ? '' : 'disabled'}></label>
+        ${B.gain != null ? `<label>dB<input type="number" min="-12" max="12" step="0.1" data-k="gain" value="${v.gain}" ${v.on ? '' : 'disabled'}></label>` : ''}
+        ${B.q != null ? `<label>Q<input type="number" min="0.1" max="16" step="0.1" data-k="q" value="${v.q}" ${v.on ? '' : 'disabled'}></label>` : ''}`;
+      d.querySelector('input[type=checkbox]').onchange = (e) => { v.on = e.target.checked; if (v.on && !S.w.eqOn) setEqSwitch(true); eqChanged(true); };
+      d.querySelectorAll('input[type=number]').forEach((inp) => (inp.onchange = () => {
+        const k = inp.dataset.k, lim = { freq: [20, 20000], gain: [-12, 12], q: [0.1, 16] }[k];
+        let x = parseFloat(String(inp.value).replace(',', '.')); if (!isFinite(x)) x = v[k]; x = Math.min(lim[1], Math.max(lim[0], x));
+        v[k] = k === 'freq' ? Math.round(x) : Math.round(x * 10) / 10; inp.value = v[k]; eqChanged(true);
+      }));
+      return d;
+    }));
+  }
+  let eqTimer = null, eqBusy = false, eqAgain = false;
+  function eqChanged(rerenderBands) {
+    setDirty(true); if (rerenderBands) renderBands(); drawChart();
+    clearTimeout(eqTimer); eqTimer = setTimeout(sendEq, 60);
+  }
+  async function sendEq() {
+    if (eqBusy) { eqAgain = true; return; } eqBusy = true;
+    try { S.eqRaw = IRB.encodeEq(S.eqRaw, S.w.eq); await S.dev.setEq(S.eqRaw); } catch (e) { toast(e.message, true); }
+    eqBusy = false; if (eqAgain) { eqAgain = false; sendEq(); }
+  }
+  async function setEqSwitch(on) { S.w.eqOn = on; $('eqOn').checked = on; setDirty(true); drawChart(); await guard(null, () => S.dev.setEqOn(on)); }
+  $('eqOn').onchange = (e) => setEqSwitch(e.target.checked);
+  $('cabOn').onchange = async (e) => { S.w.cabOn = e.target.checked; setDirty(true); drawChart(); await guard(null, () => S.dev.setCab(S.w.cabOn)); };
+  let volTimer; $('vol').oninput = (e) => { S.w.level = +e.target.value; $('volOut').textContent = S.w.level; setDirty(true); clearTimeout(volTimer); volTimer = setTimeout(() => guard(null, () => S.dev.setVolume(S.w.level)), 80); };
+  $('name').oninput = (e) => { const c = IRB.cleanName(e.target.value); if (c !== e.target.value.trimEnd()) e.target.value = c; S.w.name = e.target.value; $('nameCount').textContent = `${S.w.name.length}/16`; setDirty(true); };
+  $('btnEqReset').onclick = () => { S.w.eq = IRB.parseEq(IRB.DEFAULT_EQ()); eqChanged(true); };
+
+  // ---------- save / save as / revert / backup ----------
+  async function doSave() {
+    if (!IRB.cleanName(S.w.name)) { toast('Dê um nome ao preset antes de salvar.', true); $('name').focus(); return false; }
+    const ok = await guard(`Salvando no slot ${S.active + 1}…`, async () => {
+      clearTimeout(eqTimer); if (S.dirty) { S.eqRaw = IRB.encodeEq(S.eqRaw, S.w.eq); await S.dev.setEq(S.eqRaw); }
+      await S.dev.saveActive(S.active, S.w.name); S.names = await S.dev.names(); await loadWorking(); return true;
+    });
+    if (ok) toast(`Salvo no slot ${S.active + 1}. Conferido depois de recarregar do pedal.`); return !!ok;
+  }
+  $('btnSave').onclick = doSave;
+  $('btnSaveAs').onclick = async () => {
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Slot de destino');
+    S.names.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${String(i + 1).padStart(2, '0')} · ${n || '(vazio)'}`; if (i === S.active) o.disabled = true; sel.append(o); });
+    sel.value = S.names.findIndex((n, i) => i !== S.active && /^[-\s]*$/.test(n)) >= 0 ? S.names.findIndex((n, i) => i !== S.active && /^[-\s]*$/.test(n)) : (S.active + 1) % 32;
+    const r = await ask('Salvar em outro slot', `O preset que está aberto (com as mudanças) vai substituir o slot escolhido. O slot ${S.active + 1} continua como estava gravado.`, [['Cancelar', null], ['Salvar', 'ok', 'primary']], sel);
+    if (r !== 'ok') return; const to = +sel.value;
+    const done = await guard(`Salvando no slot ${to + 1}…`, async () => {
+      clearTimeout(eqTimer); S.eqRaw = IRB.encodeEq(S.eqRaw, S.w.eq); await S.dev.setEq(S.eqRaw);
+      const blk = await S.dev.workingCopy(); await S.dev.saveBlockTo(to, blk, S.w.name); S.active = to; S.names = await S.dev.names(); await loadWorking(); return true;
+    });
+    if (done) toast(`Salvo no slot ${to + 1}.`);
+  };
+  $('btnRevert').onclick = () => guard('Voltando ao que está gravado…', async () => { await S.dev.select((S.active + 1) % 32); await S.dev.select(S.active); await loadWorking(); });
+  $('btnBackup').onclick = async () => {
+    if (S.dirty) { const r = await ask('Mudanças não salvas', 'O backup guarda o que está gravado no pedal. As mudanças ainda não salvas do preset aberto vão ser descartadas.', [['Cancelar', null], ['Descartar e fazer backup', 'ok', 'primary']]); if (r !== 'ok') return; }
+    const ok = await guard('Lendo os 32 presets…', async () => { await readAll(true); await loadWorking(); return true; });
+    if (ok) toast('Backup salvo na pasta de downloads.');
+  };
+
+  // ---------- IR library (many files, click to hear, save to any slot) ----------
+  S.lib = []; let libId = 0;
+  const card = $('ircard');
+  ['dragenter', 'dragover'].forEach((ev) => card.addEventListener(ev, (e) => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); card.classList.add('over'); }));
+  card.addEventListener('dragleave', (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove('over'); });
+  card.addEventListener('drop', (e) => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); card.classList.remove('over'); addFiles(e.dataTransfer.files); });
+  $('drop').addEventListener('click', (e) => { e.preventDefault(); $('file').click(); });
+  $('drop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+  $('btnAddIr').onclick = () => $('file').click();
+  $('file').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+  async function addFiles(list) {
+    const files = [...list].filter((f) => /\.(wav|wave|aif|aiff|flac|mp3|ogg)$/i.test(f.name) || f.type.startsWith('audio'));
+    if (!files.length) return toast('Nenhum arquivo de áudio nisso aí.', true);
+    const bad = [];
+    for (const f of files) {
+      busy(`Convertendo ${f.name}…`);
+      try { const r = await DSP.convertFile(f, { normalize: $('norm').checked }); S.lib.push({ id: ++libId, file: f.name, cab: f.name.replace(/\.[^.]+$/, ''), ...r, thumb: thumbPath(r.samples) }); }
+      catch (e) { console.error(e); bad.push(f.name); }
+    }
+    busy(null); renderLib();
+    if (bad.length) toast(`Não consegui ler: ${bad.join(', ')}`, true); else toast(`${files.length} IR${files.length > 1 ? 's' : ''} na biblioteca. Clique num deles para ouvir.`);
+  }
+  function renderLib() {
+    $('lib').replaceChildren(...S.lib.map((it) => {
+      const row = document.createElement('div'); row.className = 'irrow' + (S.newIr && S.newIr.id === it.id ? ' playing' : ''); row.tabIndex = 0;
+      row.innerHTML = `<span class="play" aria-hidden="true">${S.newIr && S.newIr.id === it.id ? '♪' : '▶'}</span><span class="t"><b></b><span></span></span>
+        <svg viewBox="0 0 56 20" aria-hidden="true"><path d="${it.thumb}" fill="none" stroke="${S.newIr && S.newIr.id === it.id ? '#e2731d' : '#a3abb8'}" stroke-width="1.4"/></svg>
+        <button class="save">Salvar em…</button><button class="x" aria-label="Tirar da lista">×</button>`;
+      row.querySelector('b').textContent = it.cab;
+      row.querySelector('.t span').textContent = `${(it.srcRate / 1000).toLocaleString('pt-BR')} kHz · ${it.srcMs.toFixed(0)} ms${it.cut ? ` · corte perde ${it.lostPct.toFixed(2).replace('.', ',')}%` : ''}`;
+      row.onclick = () => audition(it);
+      row.onkeydown = (e) => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); audition(it); } };
+      row.querySelector('.save').onclick = (e) => { e.stopPropagation(); saveIrTo(it); };
+      row.querySelector('.x').onclick = (e) => { e.stopPropagation(); S.lib = S.lib.filter((x) => x !== it); renderLib(); };
+      return row;
+    }));
+  }
+  async function audition(it) {
+    if (!S.dev) return toast('Conecte o pedal (ou abra a demonstração) primeiro.', true);
+    if (S.newIr && S.newIr.id === it.id) return;
+    await guard(null, async () => {
+      await S.dev.loadIr(it.samples, S.w.level, it.cab);
+      if (!S.w.cabOn) { S.w.cabOn = true; $('cabOn').checked = true; await S.dev.setCab(true); }
+      S.w.ir = it.samples; S.irDb = normIr(DSP.irResponse(it.samples, FREQS)); S.newIr = it;
+      setDirty(true); drawChart(); renderIrInfo(); renderLib();
+    });
+  }
+  async function saveIrTo(it) {
+    const box = document.createElement('div');
+    box.innerHTML = `<label class="dlgfield">Slot de destino<select id="dSlot"></select></label>
+      <label class="dlgfield">Nome do preset<input type="text" id="dName" maxlength="16" spellcheck="false"></label>
+      <label class="sw" style="margin-bottom:14px"><input type="checkbox" id="dKeep" checked> Manter o EQ e o volume que o slot já tem</label>`;
+    const sel = box.querySelector('#dSlot');
+    S.names.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${String(i + 1).padStart(2, '0')} · ${n || '(vazio)'}`; sel.append(o); });
+    const firstEmpty = S.names.findIndex(isEmpty); sel.value = firstEmpty >= 0 ? firstEmpty : S.active;
+    const nm = box.querySelector('#dName'); nm.value = IRB.cleanName(it.cab); nm.oninput = () => { const c = IRB.cleanName(nm.value); if (c !== nm.value.trimEnd()) nm.value = c; };
+    const r = await ask(`Salvar "${it.cab}"`, 'Marcado, só o IR do slot muda. Desmarcado, vão junto o EQ e o volume que estão tocando agora.', [['Cancelar', null], ['Salvar', 'ok', 'primary']], box);
+    if (r !== 'ok') return;
+    const to = +sel.value, name = IRB.cleanName(nm.value) || IRB.cleanName(it.cab), keep = box.querySelector('#dKeep').checked;
+    if (to !== S.active && S.dirty && !(S.newIr && S.newIr.id === it.id && keep)) {
+      const q = await ask('Mudanças não salvas', `O slot ${S.active + 1} tem mudanças não salvas. Elas se perdem quando eu abrir o slot ${to + 1}.`, [['Cancelar', null], ['Continuar', 'ok', 'primary']]);
+      if (q !== 'ok') return;
+    }
+    const ok = await guard(`Salvando no slot ${to + 1}…`, async () => {
+      let blk;
+      if (keep) { // destination's own header, EQ and level; only the IR changes
+        if (!S.rawOk) throw new Error('Essa opção precisa da leitura direta da memória, que está desligada.');
+        blk = await S.dev.rawSlotParts(to);
+        IRB.buildIrBlock(it.samples, blk[IRB.LEVEL], it.cab).forEach((b, k) => (blk[IRB.IR_BLOCK + k] = b));
+        blk[IRB.CAB_ON] = 1;
+      } else {
+        if (!(S.newIr && S.newIr.id === it.id)) await audition(it);
+        clearTimeout(eqTimer); S.eqRaw = IRB.encodeEq(S.eqRaw, S.w.eq); await S.dev.setEq(S.eqRaw);
+        blk = await S.dev.workingCopy();
+      }
+      await S.dev.saveBlockTo(to, blk, name);
+      S.active = to; S.names = await S.dev.names(); await loadWorking(); S.thumbs[to] = it.thumb; renderSlots(); return true;
+    });
+    if (ok) toast(`"${name}" salvo no slot ${to + 1} e conferido.`);
+  }
+  function renderIrInfo() {
+    const dl = $('irdl'), n = S.newIr;
+    const rows = n ? [['Arquivo', n.file], ['Original', `${(n.srcRate / 1000).toLocaleString('pt-BR')} kHz · ${n.srcMs.toFixed(1).replace('.', ',')} ms · ${n.channels === 1 ? 'mono' : n.channels + ' canais (misturei)'}`],
+      ['No pedal', `44,1 kHz · 2048 amostras · 46,4 ms`], ['Corte', n.cut ? `cortado em 46,4 ms (${n.lostPct.toFixed(2).replace('.', ',')}% da energia ficou de fora)` : 'coube inteiro'],
+      ['Ajuste de volume', `${n.gainDb >= 0 ? '+' : ''}${n.gainDb.toFixed(1).replace('.', ',')} dB`], ['Situação', 'tocando no pedal, ainda não salvo']]
+      : [['Preset', `${S.active + 1} · ${S.w ? S.w.name : ''}`], ['IR', 'o que está gravado neste slot'], ['No pedal', '44,1 kHz · 2048 amostras · 46,4 ms']];
+    dl.replaceChildren(...rows.flatMap(([a, b]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = a; dd.textContent = b; return [dt, dd]; }));
+    $('lgNew').hidden = !n;
+  }
+
+  // ---------- chart ----------
+  const cv = $('chart'), DB_MIN = -30, DB_MAX = 15, F_MIN = 20, F_MAX = 20000;
+  const PAD = { l: 40, r: 12, t: 10, b: 24 };
+  let drag = null, hover = null;
+  function geom() { const r = cv.getBoundingClientRect(); return { W: r.width, H: r.height, x: (f) => PAD.l + ((Math.log10(f) - Math.log10(F_MIN)) / (Math.log10(F_MAX) - Math.log10(F_MIN))) * (r.width - PAD.l - PAD.r), y: (db) => PAD.t + ((DB_MAX - db) / (DB_MAX - DB_MIN)) * (r.height - PAD.t - PAD.b), f: (x) => Math.pow(10, Math.log10(F_MIN) + ((x - PAD.l) / (r.width - PAD.l - PAD.r)) * (Math.log10(F_MAX) - Math.log10(F_MIN))), db: (y) => DB_MAX - ((y - PAD.t) / (r.height - PAD.t - PAD.b)) * (DB_MAX - DB_MIN) }; }
+  function nodePos(g, B) { const v = S.w.eq[B.id]; const db = B.gain != null ? v.gain : 0; return { x: g.x(v.freq), y: g.y(db) }; }
+  function drawChart() {
+    if (!S.w) return;
+    const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); const g = geom(); c.clearRect(0, 0, g.W, g.H);
+    c.font = '11px system-ui,sans-serif'; c.fillStyle = '#6b7280'; c.strokeStyle = '#eceef2'; c.lineWidth = 1;
+    for (const f of [20, 30, 40, 50, 60, 80, 100, 200, 300, 400, 500, 800, 1000, 2000, 3000, 4000, 5000, 8000, 10000, 20000]) { const x = Math.round(g.x(f)) + 0.5; c.beginPath(); c.moveTo(x, PAD.t); c.lineTo(x, g.H - PAD.b); c.stroke(); }
+    c.textAlign = 'center'; for (const [f, t] of [[20, '20'], [50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k'], [20000, '20k']]) c.fillText(t, g.x(f), g.H - 7);
+    c.textAlign = 'right'; for (let d = DB_MIN; d <= DB_MAX; d += 5) { const y = Math.round(g.y(d)) + 0.5; c.strokeStyle = d === 0 ? '#c9ced6' : '#eceef2'; c.beginPath(); c.moveTo(PAD.l, y); c.lineTo(g.W - PAD.r, y); c.stroke(); c.fillText((d > 0 ? '+' : '') + d, PAD.l - 6, y + 4); }
+    const eqDb = DSP.eqResponse(S.w.eq, IRB.BANDS, FREQS, S.w.eqOn), irDb = S.w.cabOn ? S.irDb : FREQS.map(() => 0);
+    const line = (arr, color, width, fill) => { c.beginPath(); FREQS.forEach((f, i) => { const x = g.x(f), y = g.y(Math.max(DB_MIN - 5, Math.min(DB_MAX + 5, arr[i]))); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+      if (fill) { c.lineTo(g.x(F_MAX), g.y(DB_MIN)); c.lineTo(g.x(F_MIN), g.y(DB_MIN)); c.closePath(); c.fillStyle = fill; c.fill(); } else { c.strokeStyle = color; c.lineWidth = width; c.stroke(); } };
+    c.save(); c.beginPath(); c.rect(PAD.l, PAD.t, g.W - PAD.l - PAD.r, g.H - PAD.t - PAD.b); c.clip();
+    if (S.w.cabOn) { line(irDb, null, 0, 'rgba(154,164,178,.22)'); line(irDb, S.newIr ? '#e2731d' : '#9aa4b2', 1.5); }
+    line(eqDb, '#1f5fd6', 2); line(FREQS.map((_, i) => irDb[i] + eqDb[i]), '#14171c', 2.2); c.restore();
+    for (const B of IRB.BANDS) {
+      const v = S.w.eq[B.id], p = nodePos(g, B), on = v.on && S.w.eqOn, hot = hover === B.id || (drag && drag.id === B.id);
+      c.beginPath(); c.arc(p.x, p.y, hot ? 12 : 10, 0, Math.PI * 2); c.fillStyle = on ? '#1f5fd6' : '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = on ? '#1f5fd6' : (v.on ? '#7c9bd8' : '#a3abb8'); c.stroke();
+      c.fillStyle = on ? '#fff' : '#4a5260'; c.font = '600 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(B.label, p.x, p.y + 3.5);
+    }
+    if (drag || hover) { const B = IRB.BANDS.find((b) => b.id === (drag ? drag.id : hover)), v = S.w.eq[B.id], p = nodePos(g, B);
+      const txt = `${BAND_NAMES[B.id]} · ${v.freq} Hz${B.gain != null ? ` · ${v.gain > 0 ? '+' : ''}${String(v.gain).replace('.', ',')} dB` : ''}${B.q != null ? ` · Q ${String(v.q).replace('.', ',')}` : ''}`;
+      c.font = '12px system-ui,sans-serif'; const w = c.measureText(txt).width + 16, x = Math.min(g.W - PAD.r - w, Math.max(PAD.l, p.x - w / 2)), y = p.y < 50 ? p.y + 18 : p.y - 38;
+      c.fillStyle = 'rgba(20,23,28,.9)'; c.beginPath(); c.roundRect(x, y, w, 24, 6); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(txt, x + 8, y + 16); }
+  }
+  function hit(e) { const g = geom(), r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 16; for (const B of IRB.BANDS) { const p = nodePos(g, B), d = Math.hypot(p.x - mx, p.y - my); if (d < bd) { bd = d; best = B; } } return { B: best, mx, my, g }; }
+  cv.addEventListener('pointerdown', (e) => { if (!S.w) return; const h = hit(e); if (!h.B) return; drag = { id: h.B.id }; cv.setPointerCapture(e.pointerId); const v = S.w.eq[h.B.id]; if (!S.w.eqOn) setEqSwitch(true); if (!v.on) { v.on = true; eqChanged(true); } });
+  cv.addEventListener('pointermove', (e) => {
+    if (!S.w) return; const h = hit(e);
+    if (!drag) { const id = h.B ? h.B.id : null; if (id !== hover) { hover = id; cv.style.cursor = id ? 'grab' : 'crosshair'; drawChart(); } return; }
+    const B = IRB.BANDS.find((b) => b.id === drag.id), v = S.w.eq[B.id];
+    v.freq = Math.round(Math.min(20000, Math.max(20, h.g.f(h.mx)))); if (B.gain != null) v.gain = Math.round(Math.min(12, Math.max(-12, h.g.db(h.my))) * 10) / 10;
+    eqChanged(false);
+  });
+  const endDrag = () => { if (drag) { drag = null; renderBands(); drawChart(); } };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('pointerleave', () => { if (!drag && hover) { hover = null; drawChart(); } });
+  // Q moves in ~12% steps, but never less than one 0.1 step, so it can always climb back from the minimum
+  function stepQ(q, dir) {
+    let n = Math.round(q * (dir > 0 ? 1.12 : 1 / 1.12) * 10) / 10;
+    if (n === q) n = Math.round((q + dir * 0.1) * 10) / 10;
+    return Math.min(16, Math.max(0.1, n));
+  }
+  cv.addEventListener('wheel', (e) => { const h = hit(e); if (!h.B || h.B.q == null) return; e.preventDefault(); const v = S.w.eq[h.B.id]; v.q = stepQ(v.q, e.deltaY < 0 ? 1 : -1); hover = h.B.id; eqChanged(true); }, { passive: false });
+  // double click: put the band back to its factory value and switch it off
+  const FACTORY = IRB.parseEq(IRB.DEFAULT_EQ());
+  cv.addEventListener('dblclick', (e) => { const h = hit(e); if (!h.B) return; Object.assign(S.w.eq[h.B.id], FACTORY[h.B.id], { on: false }); eqChanged(true); });
+  window.addEventListener('resize', drawChart);
+
+  // ---------- diagnostic: read-only, compares the two ways of reading slots 14 and 15 ----------
+  $('btnDiag').onclick = async () => {
+    if (S.dirty) { toast('Salve ou descarte as mudanças antes do diagnóstico.', true); return; }
+    const b64 = (a) => btoa(String.fromCharCode(...a));
+    const out = { app: 'IR Box Studio diag 1', when: new Date().toISOString(), device: S.devName, mode: S.mode, rawOk: S.rawOk, startActive: S.active, names: S.names, slots: {} };
+    const ok = await guard('Diagnóstico: só lendo o pedal…', async () => {
+      const start = S.active;
+      for (const i of [...new Set([13, 14, start])]) {
+        busy(`Lendo o slot ${i + 1}…`);
+        const raw = await S.dev.rawSlot(i);
+        await S.dev.select(i); const work = await S.dev.workingCopy();
+        out.slots[i + 1] = { raw: b64(raw), work: b64(work), same: sameRegions(raw, work) };
+      }
+      await S.dev.select(start); S.active = start; await loadWorking();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+      a.download = 'irbox-diagnostico.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+    });
+    if (ok) toast('Pronto: irbox-diagnostico.json foi para a pasta Downloads.');
+  };
+
+  // ---------- buttons ----------
+  const connect = () => guard('Procurando o IR Box…', () => start('midi'));
+  const demo = () => guard('Abrindo a demonstração…', () => start('demo'));
+  $('btnConnect').onclick = connect; $('btnConnect2').onclick = connect; $('btnDemo').onclick = demo; $('btnDemo2').onclick = demo;
+  window.addEventListener('beforeunload', (e) => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  if (/[?&]demo\b/.test(location.search)) demo();
+  window.__irbox = S;
+})();
+</script>
+</body>
+</html>
