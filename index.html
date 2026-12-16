@@ -226,7 +226,7 @@ body.view-studio .needdev{display:none}
 .num input[type=range]{width:90px;accent-color:var(--accent)}
 .st-metro select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 button.small2{min-height:34px;padding:5px 10px;font-size:13px}
-.st-main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.st-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:16px;align-items:start}
 .st-tl{padding:12px 0 8px;min-width:0}
 .st-tlhead{display:flex;align-items:center;gap:12px;padding:0 16px 10px;flex-wrap:wrap}
 .st-tlhead h3,.st-box h3{margin:0;font-size:15px;font-weight:800}
@@ -266,10 +266,12 @@ button.small2{min-height:34px;padding:5px 10px;font-size:13px}
 .st-inrow{display:flex;gap:8px}
 .st-inrow select{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .st-meter{display:flex;align-items:center;gap:8px}
-.st-meter canvas{flex:1;height:10px;border-radius:5px;display:block}
+.st-meter canvas{flex:1 1 0;width:0;min-width:0;height:10px;border-radius:5px;display:block}
 .st-meter span{font-size:12px;color:var(--ink3);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .st-exp{display:flex;flex-direction:column;gap:8px}
 @media (max-width:1100px){.st-main{grid-template-columns:1fr}}
+.st-box{min-width:0;overflow:hidden}
+.studio{overflow-x:hidden}
 </style>
 </head>
 <body class="offline">
@@ -905,7 +907,8 @@ const Studio = (() => {
   let ready = null;
   function ensureCtx() {
     if (!ready) ready = initCtx().catch((e) => { ready = null; console.error(e); toastMsg('O navegador não deixou iniciar o áudio: ' + e.message, true); throw e; });
-    return ready.then(() => (S.ctx.state === 'suspended' ? S.ctx.resume() : null));
+    // resume without waiting: a resume that the browser holds back must not freeze the buttons
+    return ready.then(() => { if (S.ctx.state === 'suspended') S.ctx.resume().catch(() => {}); });
   }
   async function initCtx() {
     S.ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -1050,22 +1053,32 @@ const Studio = (() => {
   const toggle = () => (S.playing ? stop(false) : play());
 
   // ---------- input / recording ----------
-  async function listInputs() {
+  const AUDIO_C = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } };
+  let listing = null;
+  function listInputs() { if (!listing) listing = doList().finally(() => { listing = null; }); return listing; }
+  async function doList() {
+    await ensureCtx();
     const sel = $('stInput');
     let devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
-    if (devs.some((d) => !d.label)) { // labels need one permission grant
-      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput'); }
+    let first = null; // one permission prompt: the stream that unlocks the names is kept if it is the right device
+    if (devs.some((d) => !d.label)) {
+      try { first = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_C }); devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput'); }
       catch (e) { $('stInputHint').textContent = 'O navegador não liberou a entrada de áudio. Clique no cadeado ao lado do endereço e permita o microfone.'; return; }
     }
     sel.replaceChildren(...devs.map((d) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Entrada sem nome'; return o; }));
-    const pick = devs.find((d) => /usb.?audio|ir.?box|m-?vave/i.test(d.label)) || devs.find((d) => d.deviceId === S.input.deviceId) || devs[0];
-    if (pick) { sel.value = pick.deviceId; await openInput(pick.deviceId); }
+    const pick = devs.find((d) => d.deviceId === S.input.deviceId) || devs.find((d) => /usb.?audio|ir.?box|m-?vave/i.test(d.label)) || devs[0];
+    if (!pick) { first && first.getTracks().forEach((t) => t.stop()); return; }
+    sel.value = pick.deviceId;
+    if (S.input.stream && S.input.deviceId === pick.deviceId) { first && first.getTracks().forEach((t) => t.stop()); return; }
+    const firstId = first && first.getAudioTracks()[0].getSettings().deviceId;
+    if (first && (firstId === pick.deviceId || (pick.deviceId === 'default' && !firstId))) await openInput(pick.deviceId, first);
+    else { first && first.getTracks().forEach((t) => t.stop()); await openInput(pick.deviceId); }
   }
-  async function openInput(id) {
+  async function openInput(id, have) {
     await ensureCtx();
     closeInput();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } } });
+      const stream = have || await navigator.mediaDevices.getUserMedia({ audio: { ...AUDIO_C, deviceId: id ? { exact: id } : undefined } });
       const src = S.ctx.createMediaStreamSource(stream);
       const node = new AudioWorkletNode(S.ctx, 'irbox-rec', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
       const mon = S.ctx.createGain(); mon.gain.value = $('stMonitor').checked ? 1 : 0;
@@ -1101,7 +1114,7 @@ const Studio = (() => {
       S.input.an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v));
       peakHold = Math.max(p, peakHold * 0.95);
       const db = 20 * Math.log10(peakHold + 1e-9), x = clamp((db + 60) / 60, 0, 1);
-      const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = c.clientHeight * devicePixelRatio;
+      const W = Math.round(c.parentElement.clientWidth * 0 + c.getBoundingClientRect().width * devicePixelRatio), H = Math.round(c.getBoundingClientRect().height * devicePixelRatio); if (c.width !== W) c.width = W; if (c.height !== H) c.height = H;
       g.fillStyle = '#ece9f0'; g.fillRect(0, 0, W, H);
       g.fillStyle = db > -1 ? '#e5484d' : db > -6 ? '#ffb224' : '#30a46c'; g.fillRect(0, 0, W * x, H);
       $('stMeterDb').textContent = db < -59 ? '—' : `${db.toFixed(0)} dB`;
@@ -1372,7 +1385,8 @@ const Studio = (() => {
   function show() {
     if (!shown) { shown = true; bind(); renderLanes(); }
     requestAnimationFrame(() => { renderLanes(); render(); });
-    if (navigator.mediaDevices && !S.input.stream) listInputs().catch(() => {});
+    // open the input on its own only if the microphone was already allowed (no surprise prompt)
+    if (navigator.mediaDevices && !S.input.stream && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then((st) => { if (st.state === 'granted') listInputs(); }).catch(() => {});
   }
   return { show, S, _exportWav: exportWav, _openSong: openSong };
 })();
