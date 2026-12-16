@@ -142,11 +142,11 @@ dialog select{width:100%;padding:8px;border:1px solid var(--line);border-radius:
 
 <div id="welcome" class="card empty-state" style="margin:20px auto;max-width:760px">
   <h2>Conecte o seu IR Box</h2>
-  <p>O app conversa com o pedal pelo cabo USB, direto no Chrome. Nada é gravado no pedal até você mexer em algo, e nada fica salvo nele até você clicar em Salvar.</p>
+  <p>O app conversa com o pedal pelo cabo USB, direto no navegador. Nada é gravado no pedal até você mexer em algo, e nada fica salvo nele até você clicar em Salvar.</p>
   <ol class="steps">
     <li>Feche o CubeSuite: o Windows deixa só um programa usar o pedal por vez.</li>
     <li>Ligue o IR Box no USB com um cabo de dados.</li>
-    <li>Clique em <b>Conectar</b> e permita o acesso MIDI quando o Chrome pedir.</li>
+    <li>Clique em <b>Conectar</b> e permita o acesso MIDI quando o navegador pedir.</li>
   </ol>
   <div class="actions"><button class="primary" id="btnConnect2">Conectar</button><button id="btnDemo2">Testar sem o pedal</button></div>
 </div>
@@ -606,10 +606,10 @@ if (typeof module !== 'undefined') module.exports = makeSimulator;
 
   // ---------- Web MIDI transport ----------
   class MidiTransport {
-    constructor(input, output) { this.in = input; this.out = output; this.pending = null; input.onmidimessage = (e) => this._rx(e.data); }
+    constructor(input, output) { this.in = input; this.out = output; this.pending = null; input.onmidimessage = (e) => this._rx(e.data); if (typeof input.open === 'function') try { input.open(); } catch (e) { /* old shims */ } }
     _rx(data) {
-      if (data[0] !== 0xf0 || !this.pending) return;
-      let raw; try { raw = IRB.unwrap(data); } catch (e) { return; }
+      if (!data || data[0] !== 0xf0 || !this.pending) return;
+      let raw; try { raw = IRB.unwrap(Array.from(data)); } catch (e) { return; }
       if (raw[0] !== 0 || raw[1] !== 0x59) return;
       const p = this.pending; this.pending = null; clearTimeout(p.timer); p.res(raw);
     }
@@ -624,9 +624,19 @@ if (typeof module !== 'undefined') module.exports = makeSimulator;
   async function connectMidi() {
     if (!navigator.requestMIDIAccess) throw new Error('Este navegador não tem Web MIDI. Use o Google Chrome ou o Edge no computador.');
     let access; try { access = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { throw new Error('O Chrome não liberou o acesso MIDI. Clique no cadeado da barra de endereço e permita "Dispositivos MIDI".'); }
-    const outs = [...access.outputs.values()], ins = [...access.inputs.values()];
+    // older Web MIDI shims (iOS Web MIDI Browser) don't make the port maps iterable
+    const ports = (m) => {
+      if (typeof m === 'function') m = m.call(access);
+      if (!m) return [];
+      if (Array.isArray(m)) return m.slice();
+      const out = [];
+      if (typeof m.forEach === 'function') { m.forEach((v, k) => out.push(v && typeof v === 'object' ? v : k)); return out; }
+      if (typeof m.values === 'function') { const it = m.values(); for (let r = it.next(); !r.done; r = it.next()) out.push(r.value); return out; }
+      return Object.keys(m).map((k) => m[k]);
+    };
+    const outs = ports(access.outputs), ins = ports(access.inputs);
     if (!outs.length || !ins.length) throw new Error('Nenhum dispositivo MIDI encontrado. O IR Box está ligado com um cabo de dados?');
-    const score = (p) => (/ir.?box|usb.?midi/i.test(p.name) ? 0 : 1);
+    const score = (p) => (/ir.?box|usb.?midi|sinco/i.test(String(p.name)) ? 0 : 1);
     outs.sort((a, b) => score(a) - score(b)); ins.sort((a, b) => score(a) - score(b));
     for (const o of outs) for (const i of ins) {
       const t = new MidiTransport(i, o);
