@@ -197,6 +197,8 @@ button.small{color:var(--accent-text)}
 dialog{border-radius:18px}
 dialog select:focus,.dlgfield input[type=text]:focus{outline:none;border-color:var(--accent)}
 @media (max-width:700px){.brand .logo{width:28px;height:28px}}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.legend span.area::before{height:10px;border-radius:3px;background:rgba(255,122,26,.16);border-top:2.5px solid var(--c);vertical-align:-1px}
 </style>
 </head>
 <body class="offline">
@@ -264,7 +266,7 @@ dialog select:focus,.dlgfield input[type=text]:focus{outline:none;border-color:v
     <div class="card chartcard">
       <div class="hd">
         <h3>Resposta de frequência</h3>
-        <div class="legend"><span style="--c:var(--ir)">Caixa (IR)</span><span style="--c:var(--accent)">EQ</span><span style="--c:#17151b">Resultado</span><span id="lgNew" style="--c:#7c5cff" hidden>IR novo</span></div>
+        <div class="legend"><span style="--c:var(--ir)" class="dash">Caixa (IR) sozinha</span><span style="--c:var(--accent)">EQ</span><span style="--c:#17151b" class="area">Resultado (IR + EQ)</span><span id="lgNew" style="--c:#7c5cff" hidden>IR novo</span></div>
         <div class="spacer"></div>
         <span class="hint">Arraste os pontos · roda do mouse muda o Q · duplo clique zera e desliga a banda</span>
       </div>
@@ -1053,8 +1055,11 @@ if (typeof module !== 'undefined') module.exports = makeSimulator;
     const line = (arr, color, width, fill) => { c.beginPath(); FREQS.forEach((f, i) => { const x = g.x(f), y = g.y(Math.max(DB_MIN - 5, Math.min(DB_MAX + 5, arr[i]))); i ? c.lineTo(x, y) : c.moveTo(x, y); });
       if (fill) { c.lineTo(g.x(F_MAX), g.y(DB_MIN)); c.lineTo(g.x(F_MIN), g.y(DB_MIN)); c.closePath(); c.fillStyle = fill; c.fill(); } else { c.strokeStyle = color; c.lineWidth = width; c.stroke(); } };
     c.save(); c.beginPath(); c.rect(PAD.l, PAD.t, g.W - PAD.l - PAD.r, g.H - PAD.t - PAD.b); c.clip();
-    if (S.w.cabOn) { line(irDb, null, 0, 'rgba(154,164,178,.22)'); line(irDb, S.newIr ? '#7c5cff' : '#9aa4b2', 1.5); }
-    line(eqDb, '#f06a0a', 2); line(FREQS.map((_, i) => irDb[i] + eqDb[i]), '#17151b', 2.4); c.restore();
+    // the filled area is the sound you get (IR + EQ); the IR alone stays as a reference line
+    const total = FREQS.map((_, i) => irDb[i] + eqDb[i]);
+    line(total, null, 0, 'rgba(255,122,26,.10)');
+    if (S.w.cabOn) { c.setLineDash([5, 4]); line(irDb, S.newIr ? '#7c5cff' : '#9aa4b2', 1.5); c.setLineDash([]); }
+    line(eqDb, '#f06a0a', 2); line(total, '#17151b', 2.4); c.restore();
     for (const B of IRB.BANDS) {
       const v = S.w.eq[B.id], p = nodePos(g, B), on = v.on && S.w.eqOn, hot = hover === B.id || (drag && drag.id === B.id);
       c.beginPath(); c.arc(p.x, p.y, hot ? 12 : 10, 0, Math.PI * 2); c.fillStyle = on ? '#ff7a1a' : '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = on ? '#e0660c' : (v.on ? '#f7b98a' : '#a3abb8'); c.stroke();
