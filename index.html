@@ -199,13 +199,85 @@ dialog select:focus,.dlgfield input[type=text]:focus{outline:none;border-color:v
 @media (max-width:700px){.brand .logo{width:28px;height:28px}}
 .legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
 .legend span.area::before{height:10px;border-radius:3px;background:rgba(255,122,26,.16);border-top:2.5px solid var(--c);vertical-align:-1px}
+/* ---- tabs ---- */
+.tabs{display:flex;gap:4px;margin-left:18px;background:rgba(255,255,255,.06);padding:4px;border-radius:12px}
+.tabs button{min-height:32px;padding:5px 14px;border:0;border-radius:9px;background:transparent;color:#cfc9bf;font-weight:600}
+.tabs button:hover{background:rgba(255,255,255,.08)}
+.tabs button[aria-pressed=true]{background:#f1ede6;color:#17151b}
+body.view-studio .needdev{display:none}
+/* ---- estúdio ---- */
+.studio{max-width:1500px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.studio.over .st-tl{outline:2px dashed var(--accent);outline-offset:-6px}
+.st-bar{padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+.st-transport,.st-metro{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;display:grid;place-items:center;font-size:15px}
+.iconbtn.play{width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#25232b,#0b0a0e);color:#ff9a4a;border:0;font-size:17px}
+.iconbtn.play:hover:not(:disabled){background:#2c2a33}
+.iconbtn.play.on{color:#f1ede6}
+.iconbtn.rec span{width:16px;height:16px;border-radius:50%;background:#e5484d;display:block}
+.iconbtn.rec.on{background:#fde8e8;border-color:#f3b0b0;animation:recpulse 1s ease-in-out infinite}
+@keyframes recpulse{50%{box-shadow:0 0 0 6px rgba(229,72,77,.18)}}
+@media (prefers-reduced-motion:reduce){.iconbtn.rec.on{animation:none}}
+.st-time{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;min-width:170px;padding:0 6px;letter-spacing:-.01em}
+.tog{min-height:38px}
+.tog[aria-pressed=true]{background:var(--accent-soft);border-color:#ffc9a3;color:var(--accent-text);font-weight:700}
+.num{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.num input[type=number]{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.num input[type=range]{width:90px;accent-color:var(--accent)}
+.st-metro select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button.small2{min-height:34px;padding:5px 10px;font-size:13px}
+.st-main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.st-tl{padding:12px 0 8px;min-width:0}
+.st-tlhead{display:flex;align-items:center;gap:12px;padding:0 16px 10px;flex-wrap:wrap}
+.st-tlhead h3,.st-box h3{margin:0;font-size:15px;font-weight:800}
+.st-scroll{position:relative;overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line)}
+.st-lanes{display:flex;flex-direction:column;min-width:100%}
+.lane{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.lane canvas{display:block;cursor:pointer}
+.lane.ruler canvas{cursor:ew-resize}
+.lane-h{position:sticky;left:0;z-index:2;flex:0 0 190px;width:190px;box-sizing:border-box;padding:8px 10px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.lane.ruler .lane-h{background:#faf9fb;padding:4px 10px}
+.lane.ruler .hint{font-size:11px}
+.lane .ln{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .lm{font-size:11.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane.take .tn{border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;font-weight:700;font-size:13px;background:transparent;width:100%}
+.lane.take .tn:hover{border-color:var(--line)}.lane.take .tn:focus{outline:none;border-color:var(--accent);background:#fff}
+.lane.take .tc{display:flex;align-items:center;gap:4px}
+.lane.take .tc button{min-height:24px;height:24px;width:26px;padding:0;font-size:11px;font-weight:700;border-radius:6px}
+.lane.take .tc button[aria-pressed=true].m{background:#ece9f0;color:var(--ink)}
+.lane.take .tc button[aria-pressed=true].s{background:#fff1c2;border-color:#f0d27a}
+.lane.take .tc input[type=range]{width:70px;accent-color:var(--accent)}
+.lane.take.off .lane-h{opacity:.6}
+.lane.rec .ln{color:#e5484d}
+.st-playhead{position:absolute;top:0;left:0;width:2px;background:#17151b;pointer-events:none;z-index:3;margin-left:-1px}
+.st-playhead::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:8px solid #17151b}
+.st-loopreg{position:absolute;top:0;left:0;background:rgba(124,92,255,.06);border-left:2px solid rgba(124,92,255,.35);border-right:2px solid rgba(124,92,255,.35);pointer-events:none;z-index:1}
+.st-loopreg.on{background:rgba(124,92,255,.12);border-color:#7c5cff}
+.st-side{display:flex;flex-direction:column;gap:16px}
+.st-box{padding:16px;display:flex;flex-direction:column;gap:10px}
+.st-song{display:flex;flex-direction:column;gap:2px}
+.st-song b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-box .row{display:grid;grid-template-columns:96px minmax(0,1fr) 48px;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.st-box .row input[type=range]{accent-color:var(--accent);width:100%}
+.st-box .row output,.st-box .row b{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+.st-box div.row{grid-template-columns:1fr auto}
+.st-proc{display:flex;align-items:center;gap:10px}
+.st-box .hint{margin:0}
+.st-inrow{display:flex;gap:8px}
+.st-inrow select{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.st-meter{display:flex;align-items:center;gap:8px}
+.st-meter canvas{flex:1;height:10px;border-radius:5px;display:block}
+.st-meter span{font-size:12px;color:var(--ink3);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.st-exp{display:flex;flex-direction:column;gap:8px}
+@media (max-width:1100px){.st-main{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="offline">
 <header>
   <div class="brand"><img class="logo" src="data:image/png;base64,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" alt=""><b>IR Box Studio</b><span id="devname">M-VAVE IR Box</span></div>
+  <nav class="tabs" aria-label="Seções"><button id="tabPedal" aria-pressed="true">Pedal</button><button id="tabStudio" aria-pressed="false">Estúdio</button></nav>
   <div class="spacer"></div>
-  <span class="pill" id="status"><i></i><span>Desconectado</span></span>
+  <span class="pill needdev" id="status"><i></i><span>Desconectado</span></span>
   <button class="needdev" id="btnBackup" disabled>Fazer backup</button>
   <button class="needdev" id="btnRestore" disabled>Restaurar backup</button><input type="file" id="restoreFile" accept=".bin" hidden>
   <button class="ghost needdev" id="btnDiag" disabled>Diagnóstico</button>
@@ -222,6 +294,7 @@ dialog select:focus,.dlgfield input[type=text]:focus{outline:none;border-color:v
     <div class="hero-actions">
       <button class="primary big" id="btnConnect2">Conectar o pedal</button>
       <button class="ghostdark" id="btnDemo2">Testar sem o pedal</button>
+      <button class="ghostdark" id="btnStudio2">Abrir o Estúdio</button>
     </div>
     <p class="hero-status" id="heroStatus" role="status"></p>
     <ul class="checks">
@@ -306,6 +379,62 @@ dialog select:focus,.dlgfield input[type=text]:focus{outline:none;border-color:v
     </div>
   </section>
 </main>
+
+<section id="studio" class="studio" hidden aria-label="Estúdio">
+  <div class="card st-bar">
+    <div class="st-transport">
+      <button id="stBack" class="iconbtn" aria-label="Voltar ao início" title="Voltar ao início (Home)">⏮</button>
+      <button id="stPlay" class="iconbtn play" aria-label="Tocar" title="Tocar / pausar (espaço)"><span id="stPlayIcon">▶</span></button>
+      <button id="stRec" class="iconbtn rec" aria-label="Gravar" title="Gravar (R)"><span></span></button>
+      <div class="st-time" id="stTime">0:00.0 / 0:00.0</div>
+      <button id="stLoop" class="tog" aria-pressed="false" title="Loop (L)">Loop</button>
+    </div>
+    <div class="st-metro">
+      <button id="stMetro" class="tog" aria-pressed="false">Metrônomo</button>
+      <label class="num">BPM <input type="number" id="stBpm" min="30" max="300" value="100"></label>
+      <button id="stTap" class="ghost small2">Tap</button>
+      <select id="stSig" aria-label="Compasso"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select>
+      <button id="stOne" class="ghost small2" title="Marca o início do compasso 1 no ponto onde a música está">1 aqui</button>
+      <label class="sw"><input type="checkbox" id="stCount" checked> Contagem antes de gravar</label>
+      <label class="num">Clique <input type="range" id="stMetroVol" min="0" max="1" step="0.01" value="0.6"></label>
+    </div>
+  </div>
+  <div class="st-main">
+    <div class="card st-tl">
+      <div class="st-tlhead"><h3>Linha do tempo</h3><span class="hint">Clique para posicionar · arraste na régua para marcar o loop · solte um MP3/WAV aqui</span><div class="spacer"></div>
+        <label class="num">Zoom <input type="range" id="stZoom" min="0" max="7" step="0.05" value="2"></label><button id="stFit" class="ghost small2">Ajustar</button></div>
+      <div class="st-scroll" id="stScroll"><div class="st-lanes" id="stLanes"></div><div class="st-loopreg" id="stLoopReg" hidden></div><div class="st-playhead" id="stPlayhead"></div></div>
+    </div>
+    <aside class="st-side">
+      <div class="card st-box">
+        <h3>Música</h3>
+        <button id="stOpen" class="primary">Abrir música</button><input type="file" id="stFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+        <div class="st-song"><b id="stSongName">Nenhuma música aberta</b><span id="stSongInfo" class="hint"></span></div>
+        <label class="row">Velocidade <input type="range" id="stSpeed" min="50" max="150" step="5" value="100"><output id="stSpeedVal">100%</output></label>
+        <label class="row">Tom <input type="range" id="stPitch" min="-6" max="6" step="1" value="0"><output id="stPitchVal">0</output></label>
+        <div class="st-proc"><button id="stSpeedReset" class="ghost small2">Voltar ao original</button><span id="stProc" class="hint" hidden>Processando…</span></div>
+        <p class="hint" id="stSpeedHint"></p>
+        <label class="row">Volume <input type="range" id="stSongVol" min="0" max="1.5" step="0.01" value="1"></label>
+      </div>
+      <div class="card st-box">
+        <h3>Entrada do baixo</h3>
+        <div class="st-inrow"><select id="stInput" aria-label="Entrada de áudio"><option value="">Clique em Procurar</option></select><button id="stInputScan" class="ghost small2">Procurar</button></div>
+        <div class="st-meter"><canvas id="stMeter"></canvas><span id="stMeterDb">—</span></div>
+        <p class="hint" id="stInputHint">O IR Box aparece como “USB-Audio”. Feche o Reaper se ele estiver usando a entrada.</p>
+        <label class="sw"><input type="checkbox" id="stMonitor"> Ouvir a entrada pelo computador (tem atraso)</label>
+        <div class="row">Atraso compensado <b id="stLatAuto">—</b></div>
+        <button id="stCal">Calibrar com cliques</button>
+        <label class="row">Ajuste fino <input type="range" id="stLat" min="-300" max="300" step="1" value="0"><output id="stLatVal">0 ms</output></label>
+        <p class="hint">Use “Calibrar” uma vez com o seu fone ou caixa. Se a gravação ainda ficar adiantada ou atrasada, corrija no ajuste fino. Vale para todas as gravações.</p>
+      </div>
+      <div class="card st-box">
+        <h3>Exportar</h3>
+        <div class="st-exp"><button id="stExportMix">Música + baixo (WAV)</button><button id="stExportBass">Só o baixo (WAV)</button></div>
+        <p class="hint">As gravações ficam só nesta janela. Baixe o WAV antes de fechar.</p>
+      </div>
+    </aside>
+  </div>
+</section>
 
 <dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgP"></p><div id="dlgX"></div><div class="row" id="dlgB"></div></dialog>
 <div class="busy" id="busy"><div id="busyT">Aguarde…</div></div>
@@ -666,6 +795,589 @@ function makeSimulator(IRB, opts = {}) {
 if (typeof module !== 'undefined') module.exports = makeSimulator;
 </script>
 <script>'use strict';
+// IR Box Studio — Estúdio: backing track player, multi-take bass recorder, metronome, WAV export.
+// Timeline positions are kept in "song seconds" (time of the original file). At speed v the
+// timeline runs at v, so a song position s plays at context time t0 + (s - s0) / v.
+const Studio = (() => {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(1).padStart(4, '0')}`; };
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  // ---------- time-stretch / pitch-shift worker (WSOLA + resample), runs off the main thread ----------
+  const WORKER_SRC = `
+  function wsola(chs, stretch) {
+    const N = 2048, Ha = 512, tol = 384, n = chs[0].length;
+    const Hs = Math.round(Ha * stretch), outLen = Math.ceil(n * stretch) + N;
+    const win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    const mono = new Float32Array(n); for (const c of chs) for (let i = 0; i < n; i++) mono[i] += c[i] / chs.length;
+    const out = chs.map(() => new Float32Array(outLen)), norm = new Float32Array(outLen);
+    let prevIn = 0, delta = 0;
+    for (let k = 0; ; k++) {
+      const outPos = k * Hs, target = Math.round(outPos / stretch);
+      if (target + N + tol >= n) break;
+      if (k > 0) { // find the input segment that best continues the last one (natural continuation = prevIn + Hs)
+        const nat = prevIn + Hs; let best = -1e30, bd = 0;
+        for (let d = -tol; d <= tol; d += 4) {
+          const p = target + d; if (p < 0 || p + N > n) continue;
+          let s = 0; for (let i = 0; i < N / 2; i += 4) s += mono[nat + i] * mono[p + i];
+          if (s > best) { best = s; bd = d; }
+        }
+        for (let d = bd - 3; d <= bd + 3; d++) {
+          const p = target + d; if (p < 0 || p + N > n) continue;
+          let s = 0; for (let i = 0; i < N / 2; i += 2) s += mono[nat + i] * mono[p + i];
+          if (s > best) { best = s; bd = d; }
+        }
+        delta = bd;
+      }
+      const ip = Math.max(0, target + delta);
+      for (let c = 0; c < chs.length; c++) { const x = chs[c], o = out[c]; for (let i = 0; i < N; i++) o[outPos + i] += x[ip + i] * win[i]; }
+      for (let i = 0; i < N; i++) norm[outPos + i] += win[i];
+      prevIn = ip;
+    }
+    for (let c = 0; c < out.length; c++) { const o = out[c]; for (let i = 0; i < outLen; i++) o[i] = norm[i] > 1e-3 ? o[i] / norm[i] : 0; }
+    return out.map((o) => o.subarray(0, Math.ceil(n * stretch)));
+  }
+  function resample(x, ratio) { // read x at 'ratio' speed (cubic)
+    const m = Math.floor((x.length - 3) / ratio), y = new Float32Array(Math.max(0, m));
+    for (let i = 0; i < m; i++) { const p = i * ratio, j = Math.floor(p), f = p - j;
+      const a = x[j - 1] || 0, b = x[j], c = x[j + 1], d = x[j + 2];
+      y[i] = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))); }
+    return y;
+  }
+  onmessage = (e) => {
+    const { id, chs, speed, semis } = e.data, ratio = Math.pow(2, semis / 12);
+    let out = chs;
+    if (Math.abs(ratio / speed - 1) > 1e-4) out = wsola(chs, ratio / speed);
+    if (Math.abs(ratio - 1) > 1e-4) out = out.map((c) => resample(c, ratio));
+    postMessage({ id, chs: out }, out.map((c) => c.buffer));
+  };`;
+  let worker = null, jobId = 0;
+  function stretchAsync(buf, speed, semis) {
+    if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+    const id = ++jobId, chs = [];
+    for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c).slice());
+    return new Promise((res) => {
+      const h = (e) => { if (e.data.id !== id) return; worker.removeEventListener('message', h); res(e.data.chs); };
+      worker.addEventListener('message', h);
+      worker.postMessage({ id, chs, speed, semis }, chs.map((c) => c.buffer));
+    });
+  }
+
+  // ---------- recorder worklet: copies input samples from a given context frame ----------
+  const WORKLET_SRC = `
+  class Rec extends AudioWorkletProcessor {
+    constructor() { super(); this.on = false; this.from = 0; this.buf = []; this.n = 0;
+      this.port.onmessage = (e) => { const m = e.data;
+        if (m.cmd === 'start') { this.on = true; this.from = m.frame; this.buf = []; this.n = 0; }
+        if (m.cmd === 'stop') { this.on = false; this.flush(true); } }; }
+    flush(last) { if (this.buf.length) { const L = this.buf.reduce((a, b) => a + b.length, 0), o = new Float32Array(L); let k = 0; for (const b of this.buf) { o.set(b, k); k += b.length; } this.port.postMessage({ chunk: o }, [o.buffer]); this.buf = []; this.n = 0; } if (last) this.port.postMessage({ done: true }); }
+    process(inputs, outputs) {
+      const inp = inputs[0], out = outputs[0];
+      if (inp && inp.length) { for (let c = 0; c < out.length; c++) out[c].set(inp[Math.min(c, inp.length - 1)]); }
+      if (this.on && inp && inp.length) {
+        const L = inp[0].length, start = Math.max(0, this.from - currentFrame);
+        if (start < L) { const m = new Float32Array(L - start);
+          for (let c = 0; c < inp.length; c++) { const x = inp[c]; for (let i = start; i < L; i++) m[i - start] += x[i] / inp.length; }
+          this.buf.push(m); this.n += m.length; if (this.n >= 4096) this.flush(false); }
+      }
+      return true;
+    }
+  }
+  registerProcessor('irbox-rec', Rec);`;
+
+  // ---------- state ----------
+  const S = {
+    ctx: null, master: null, songGain: null, takesBus: null, metroGain: null,
+    song: null,            // { name, raw: AudioBuffer, play: AudioBuffer (processed), dur (song s) }
+    speed: 1, semis: 0, processing: false,
+    takes: [], takeId: 0,  // { id, name, buf, pos (song s, raw), speed, semis, vol, mute, solo, peaks }
+    pos: 0,                // playhead in song seconds
+    playing: false, recording: false, t0: 0, s0: 0, nodes: [], seg: null, schedTimer: 0,
+    loop: { on: false, a: 0, b: 0 },
+    metro: { on: false, bpm: 100, sig: 4, one: 0, vol: 0.6, count: true, nextBeat: 0 },
+    input: { stream: null, src: null, node: null, mon: null, an: null, deviceId: '', chunks: [], liveLen: 0, latencyMs: 0, userMs: 0 },
+    pxPerSec: 40, fit: true, dirty: false,
+  };
+  const songLen = () => Math.max(S.song ? S.song.dur : 30, ...S.takes.map((t) => takeStart(t) + t.buf.duration * t.speed), S.recording && S.recPos != null ? S.recPos + S.input.liveLen / S.ctx.sampleRate * S.speed + 5 : 0);
+  const takeStart = (t) => t.pos - (S.input.latencyMs + S.input.userMs) / 1000 * t.speed;
+  const takeAudible = (t) => Math.abs(t.speed - S.speed) < 1e-6 && t.semis === S.semis;
+
+  let ready = null;
+  function ensureCtx() {
+    if (!ready) ready = initCtx().catch((e) => { ready = null; console.error(e); toastMsg('O navegador não deixou iniciar o áudio: ' + e.message, true); throw e; });
+    return ready.then(() => (S.ctx.state === 'suspended' ? S.ctx.resume() : null));
+  }
+  async function initCtx() {
+    S.ctx = new AudioContext({ latencyHint: 'interactive' });
+    S.master = S.ctx.createGain(); S.master.connect(S.ctx.destination);
+    S.songGain = S.ctx.createGain(); S.songGain.connect(S.master); S.songGain.gain.value = +$('stSongVol').value;
+    S.takesBus = S.ctx.createGain(); S.takesBus.connect(S.master);
+    S.metroGain = S.ctx.createGain(); S.metroGain.connect(S.master); S.metroGain.gain.value = S.metro.vol;
+    // data: URL, because a blob: worklet fails to load when the page is opened from a file
+    await S.ctx.audioWorklet.addModule('data:text/javascript;base64,' + btoa(WORKLET_SRC));
+  }
+
+  // ---------- song ----------
+  async function openSong(file) {
+    await ensureCtx();
+    busyMsg(`Abrindo ${file.name}…`);
+    try {
+      const raw = await S.ctx.decodeAudioData(await file.arrayBuffer());
+      S.song = { name: file.name.replace(/\.[^.]+$/, ''), raw, play: raw, dur: raw.duration, peaks: null };
+      if (S.speed !== 1 || S.semis !== 0) await reprocess(); else S.song.peaks = peaksOf(raw);
+      S.pos = 0; S.loop = { on: false, a: 0, b: 0 };
+      $('stSongName').textContent = S.song.name; $('stSongInfo').textContent = `${fmt(raw.duration)} · ${(raw.sampleRate / 1000).toLocaleString('pt-BR')} kHz`;
+      S.fit = true; renderLanes(); render();
+      setDirty(true);
+    } catch (e) { console.error(e); toastMsg('Não consegui abrir esse arquivo de áudio.', true); }
+    finally { busyMsg(null); }
+  }
+  async function reprocess() {
+    if (!S.song) return;
+    const wasPlaying = S.playing; if (wasPlaying) stop(false);
+    if (S.speed === 1 && S.semis === 0) { S.song.play = S.song.raw; S.song.peaks = peaksOf(S.song.raw); render(); if (wasPlaying) play(); return; }
+    S.processing = true; $('stProc').hidden = false;
+    const chs = await stretchAsync(S.song.raw, S.speed, S.semis);
+    const b = S.ctx.createBuffer(chs.length, chs[0].length, S.song.raw.sampleRate);
+    chs.forEach((c, i) => b.copyToChannel(c, i));
+    S.song.play = b; S.song.peaks = peaksOf(b); S.processing = false; $('stProc').hidden = true;
+    render(); if (wasPlaying) play();
+  }
+  function peaksOf(buf, per = 0.01) { // min/max every 10 ms
+    const sr = buf.sampleRate, step = Math.max(1, Math.round(sr * per)), n = Math.ceil(buf.length / step), out = new Float32Array(n * 2);
+    const chs = []; for (let c = 0; c < buf.numberOfChannels; c++) chs.push(buf.getChannelData(c));
+    for (let k = 0; k < n; k++) { let lo = 0, hi = 0; const e = Math.min(buf.length, (k + 1) * step);
+      for (let i = k * step; i < e; i++) { let v = 0; for (const c of chs) v += c[i]; v /= chs.length; if (v < lo) lo = v; if (v > hi) hi = v; }
+      out[2 * k] = lo; out[2 * k + 1] = hi; }
+    return { per, data: out };
+  }
+
+  // ---------- transport ----------
+  const now = () => S.ctx.currentTime;
+  const songAt = (t) => S.s0 + (t - S.t0) * S.speed;      // context time -> song s
+  const ctxAt = (s) => S.t0 + (s - S.s0) / S.speed;       // song s -> context time
+  function curPos() {
+    if (!S.playing) return S.pos;
+    let s = songAt(now());
+    if (S.loop.on && !S.recording && S.loop.b > S.loop.a && S.pos <= S.loop.b) { const L = S.loop.b - S.loop.a; if (s > S.loop.b) s = S.loop.a + ((s - S.loop.a) % L); }
+    return s;
+  }
+  // schedule every source for song range [from, to) starting at context time 'when'
+  function scheduleRange(from, to, when) {
+    const nodes = [];
+    if (S.song) {
+      const p = S.song.play, off = from / S.speed, dur = (to - from) / S.speed;
+      if (off < p.duration) { const n = S.ctx.createBufferSource(); n.buffer = p; n.connect(S.songGain); n.start(when, off, Math.min(dur, p.duration - off)); nodes.push(n); }
+    }
+    const solo = S.takes.some((t) => t.solo);
+    for (const t of S.takes) {
+      if (!takeAudible(t) || t.mute || (solo && !t.solo)) continue;
+      const ts = takeStart(t), te = ts + t.buf.duration * S.speed;
+      if (te <= from || ts >= to) continue;
+      const g = S.ctx.createGain(); g.gain.value = t.vol; g.connect(S.takesBus);
+      const n = S.ctx.createBufferSource(); n.buffer = t.buf; n.connect(g);
+      const st = Math.max(from, ts), offset = (st - ts) / S.speed, wh = when + (st - from) / S.speed, du = (Math.min(to, te) - st) / S.speed;
+      n.start(wh, offset, du); nodes.push(n, g);
+    }
+    return nodes;
+  }
+  async function play() {
+    if (S.playing || S.processing) return;
+    await ensureCtx();
+    const countIn = S.recording && S.metro.count;
+    let start = now() + 0.08;
+    if (countIn) { // one bar of clicks before the take starts
+      const beat = 60 / (S.metro.bpm * S.speed);
+      for (let i = 0; i < S.metro.sig; i++) click(start + i * beat, i === 0);
+      start += beat * S.metro.sig;
+    }
+    S.t0 = start; S.s0 = S.pos; S.playing = true;
+    const looping = S.loop.on && !S.recording && S.loop.b - S.loop.a > 0.05 && S.pos < S.loop.b;
+    const end = looping ? S.loop.b : songLen() + 600;
+    S.nodes = scheduleRange(S.pos, end, start);
+    S.seg = { from: S.pos, to: end, when: start, looping };
+    S.metro.nextBeat = null;
+    clearInterval(S.schedTimer); S.schedTimer = setInterval(tick, 25);
+    if (S.recording) startCapture(start);
+    $('stPlay').classList.add('on'); $('stPlay').setAttribute('aria-label', 'Pausar'); $('stPlayIcon').textContent = '❚❚';
+    raf();
+  }
+  function tick() {
+    if (!S.playing) return;
+    const t = now();
+    // loop: queue next pass half a second ahead
+    if (S.seg.looping) {
+      const segEnd = S.seg.when + (S.seg.to - S.seg.from) / S.speed;
+      if (segEnd - t < 0.5) {
+        const nodes = scheduleRange(S.loop.a, S.loop.b, segEnd);
+        S.nodes.push(...nodes); S.seg = { from: S.loop.a, to: S.loop.b, when: segEnd, looping: true };
+      }
+    }
+    // metronome: schedule clicks up to 120 ms ahead, aligned to the song grid
+    if (S.metro.on) {
+      const beat = 60 / S.metro.bpm; // in song seconds
+      const horizon = t + 0.12;
+      const segStartCtx = S.seg.when, segEndCtx = S.seg.when + (S.seg.to - S.seg.from) / S.speed;
+      if (S.metro.nextBeat == null || S.metro.nextBeat < S.seg.from - 1e-6 || S.metro.segWhen !== S.seg.when) {
+        S.metro.nextBeat = S.metro.one + Math.ceil((S.seg.from - S.metro.one) / beat - 1e-6) * beat; S.metro.segWhen = S.seg.when;
+      }
+      for (;;) {
+        const sb = S.metro.nextBeat, tc = segStartCtx + (sb - S.seg.from) / S.speed;
+        if (tc > horizon || tc >= segEndCtx) break;
+        if (tc >= t - 0.01) { const idx = Math.round((sb - S.metro.one) / beat); click(tc, ((idx % S.metro.sig) + S.metro.sig) % S.metro.sig === 0); }
+        S.metro.nextBeat = sb + beat;
+      }
+    }
+    // end of song when not looping/recording
+    if (!S.seg.looping && !S.recording && S.song && curPos() > songLen() + 0.2) stop(false, true);
+  }
+  function click(when, accent) {
+    const o = S.ctx.createOscillator(), g = S.ctx.createGain();
+    o.frequency.value = accent ? 1760 : 1100; o.type = 'square';
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(accent ? 0.5 : 0.32, when + 0.001); g.gain.exponentialRampToValueAtTime(0.0008, when + 0.05);
+    o.connect(g); g.connect(S.metroGain); o.start(when); o.stop(when + 0.06);
+  }
+  function stop(rewind, toStart) {
+    if (!S.playing) { if (rewind) { S.pos = S.loop.on ? S.loop.a : 0; render(); } return; }
+    const p = curPos();
+    S.nodes.forEach((n) => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) { /* already stopped */ } });
+    S.nodes = []; S.playing = false; clearInterval(S.schedTimer);
+    if (S.recording) finishCapture();
+    S.pos = toStart ? 0 : rewind ? (S.loop.on ? S.loop.a : 0) : clamp(p, 0, songLen());
+    $('stPlay').classList.remove('on'); $('stPlay').setAttribute('aria-label', 'Tocar'); $('stPlayIcon').textContent = '▶';
+    render();
+  }
+  const toggle = () => (S.playing ? stop(false) : play());
+
+  // ---------- input / recording ----------
+  async function listInputs() {
+    const sel = $('stInput');
+    let devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+    if (devs.some((d) => !d.label)) { // labels need one permission grant
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput'); }
+      catch (e) { $('stInputHint').textContent = 'O navegador não liberou a entrada de áudio. Clique no cadeado ao lado do endereço e permita o microfone.'; return; }
+    }
+    sel.replaceChildren(...devs.map((d) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Entrada sem nome'; return o; }));
+    const pick = devs.find((d) => /usb.?audio|ir.?box|m-?vave/i.test(d.label)) || devs.find((d) => d.deviceId === S.input.deviceId) || devs[0];
+    if (pick) { sel.value = pick.deviceId; await openInput(pick.deviceId); }
+  }
+  async function openInput(id) {
+    await ensureCtx();
+    closeInput();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } } });
+      const src = S.ctx.createMediaStreamSource(stream);
+      const node = new AudioWorkletNode(S.ctx, 'irbox-rec', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      const mon = S.ctx.createGain(); mon.gain.value = $('stMonitor').checked ? 1 : 0;
+      const an = S.ctx.createAnalyser(); an.fftSize = 1024;
+      src.connect(node); node.connect(mon); mon.connect(S.master); src.connect(an);
+      node.port.onmessage = (e) => {
+        const I = S.input;
+        if (e.data.chunk) { const c = e.data.chunk; I.chunks.push(c); I.liveLen += c.length;
+          const step = Math.round(S.ctx.sampleRate * 0.01); // live peaks every 10 ms
+          for (let i = 0; i < c.length; i++) { const v = c[i]; if (v < I.lpLo) I.lpLo = v; if (v > I.lpHi) I.lpHi = v; if (++I.lpN >= step) { I.livePeaks.push(I.lpLo, I.lpHi); I.lpLo = I.lpHi = 0; I.lpN = 0; } } }
+        if (e.data.done && I.onDone) I.onDone(); };
+      const set = stream.getAudioTracks()[0].getSettings();
+      Object.assign(S.input, { stream, src, node, mon, an, deviceId: id });
+      // round trip the recording has to undo: output path + input path
+      const lat = (S.ctx.outputLatency || S.ctx.baseLatency || 0) + (typeof set.latency === 'number' ? set.latency : 0.01);
+      S.input.latencyMs = Math.round(lat * 1000);
+      $('stLatAuto').textContent = `${S.input.latencyMs} ms`;
+      $('stInputHint').textContent = /usb.?audio/i.test($('stInput').selectedOptions[0]?.textContent || '') ? 'Esta deve ser a saída USB do IR Box: o som já vem com o IR e o EQ.' : '';
+      meter();
+    } catch (e) { console.error(e); $('stInputHint').textContent = 'Não consegui abrir essa entrada. Ela está sendo usada por outro programa (Reaper, por exemplo)?'; }
+  }
+  function closeInput() {
+    const I = S.input; if (!I.stream) return;
+    I.stream.getTracks().forEach((t) => t.stop()); try { I.src.disconnect(); I.node.disconnect(); I.mon.disconnect(); } catch (e) { /* ok */ }
+    I.stream = null;
+  }
+  let meterRaf = 0;
+  function meter() {
+    cancelAnimationFrame(meterRaf);
+    const c = $('stMeter'), g = c.getContext('2d'), buf = new Float32Array(1024); let peakHold = 0;
+    const draw = () => {
+      if (!S.input.an) return;
+      S.input.an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v));
+      peakHold = Math.max(p, peakHold * 0.95);
+      const db = 20 * Math.log10(peakHold + 1e-9), x = clamp((db + 60) / 60, 0, 1);
+      const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = c.clientHeight * devicePixelRatio;
+      g.fillStyle = '#ece9f0'; g.fillRect(0, 0, W, H);
+      g.fillStyle = db > -1 ? '#e5484d' : db > -6 ? '#ffb224' : '#30a46c'; g.fillRect(0, 0, W * x, H);
+      $('stMeterDb').textContent = db < -59 ? '—' : `${db.toFixed(0)} dB`;
+      meterRaf = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+  function startCapture(when) {
+    Object.assign(S.input, { chunks: [], liveLen: 0, livePeaks: [], lpLo: 0, lpHi: 0, lpN: 0 }); S.recPos = S.s0;
+    S.input.node.port.postMessage({ cmd: 'start', frame: Math.round(when * S.ctx.sampleRate) });
+  }
+  function finishCapture() {
+    S.recording = false; $('stRec').classList.remove('on');
+    const I = S.input;
+    I.onDone = () => {
+      I.onDone = null;
+      const L = I.chunks.reduce((a, b) => a + b.length, 0);
+      if (L < S.ctx.sampleRate * 0.3) { render(); return; }
+      const b = S.ctx.createBuffer(1, L, S.ctx.sampleRate); let k = 0; const d = b.getChannelData(0);
+      for (const ch of I.chunks) { d.set(ch, k); k += ch.length; }
+      I.chunks = []; I.liveLen = 0;
+      const n = ++S.takeId;
+      S.takes.push({ id: n, name: `Baixo ${n}`, buf: b, pos: S.recPos, speed: S.speed, semis: S.semis, vol: 1, mute: false, solo: false, peaks: peaksOf(b) });
+      setDirty(true); renderLanes(); render();
+      toastMsg(`Gravação "Baixo ${n}" pronta.`);
+    };
+    I.node.port.postMessage({ cmd: 'stop' });
+  }
+  async function record() {
+    if (S.recording) { stop(false); return; }
+    if (S.processing) return;
+    await ensureCtx();
+    if (!S.input.stream) { await listInputs(); if (!S.input.stream) { toastMsg('Escolha a entrada de áudio (o IR Box aparece como "USB-Audio").', true); return; } }
+    if (S.playing) stop(false);
+    S.recording = true; S.recPos = S.pos; S.input.liveLen = 0; S.input.livePeaks = []; $('stRec').classList.add('on');
+    renderLanes();
+    play();
+  }
+
+  // ---------- latency calibration: the player plucks a muted note on each click ----------
+  async function calibrate() {
+    if (S.playing) stop(false);
+    await ensureCtx();
+    if (!S.input.stream) { await listInputs(); if (!S.input.stream) return toastMsg('Escolha a entrada de áudio primeiro.', true); }
+    const ok = await window.IRBUI.ask('Calibrar o atraso', 'Vão tocar 10 cliques. Nos 2 primeiros só escute; a partir do 3º, toque uma nota abafada no baixo exatamente junto com cada clique. Ouça os cliques pelo mesmo fone ou caixa que você usa para gravar.', [['Cancelar', null], ['Começar', 'go', 'primary']]);
+    if (ok !== 'go') return;
+    const I = S.input, gap = 0.6, n = 10, t0 = now() + 0.4, sr = S.ctx.sampleRate;
+    for (let k = 0; k < n; k++) click(t0 + k * gap, k < 2);
+    I.chunks = []; I.liveLen = 0; I.livePeaks = []; I.lpLo = I.lpHi = 0; I.lpN = 0;
+    I.node.port.postMessage({ cmd: 'start', frame: Math.round(t0 * sr) });
+    busyMsg('Toque junto com os cliques…');
+    await new Promise((r) => setTimeout(r, (n * gap + 0.6) * 1000));
+    const data = await new Promise((res) => { I.onDone = () => { I.onDone = null; const L = I.chunks.reduce((a, b) => a + b.length, 0), d = new Float32Array(L); let k = 0; for (const c of I.chunks) { d.set(c, k); k += c.length; } I.chunks = []; res(d); }; I.node.port.postMessage({ cmd: 'stop' }); });
+    busyMsg(null);
+    let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v));
+    if (peak < 0.02) return toastMsg('Não chegou som pela entrada. Confira o cabo e a entrada escolhida.', true);
+    const th = Math.max(0.02, peak * 0.3), offs = [];
+    for (let k = 2; k < n; k++) {
+      const a = Math.max(0, Math.round((k * gap - 0.1) * sr)), b = Math.min(data.length, Math.round((k * gap + 0.4) * sr));
+      for (let i = a; i < b; i++) if (Math.abs(data[i]) > th) { offs.push(i / sr - k * gap); break; }
+    }
+    if (offs.length < 5) return toastMsg(`Só reconheci ${offs.length} de 8 notas. Tente de novo tocando um pouco mais forte.`, true);
+    offs.sort((x, y) => x - y);
+    const med = offs[Math.floor(offs.length / 2)], spread = (offs[offs.length - 2] - offs[1]) * 1000;
+    const user = clamp(Math.round(med * 1000 - S.input.latencyMs), -300, 300);
+    S.input.userMs = user; $('stLat').value = user; $('stLatVal').textContent = `${user > 0 ? '+' : ''}${user} ms`;
+    render();
+    toastMsg(`Atraso medido: ${Math.round(med * 1000)} ms (variação ±${Math.round(spread / 2)} ms). Ajuste aplicado.`);
+  }
+
+  // ---------- export ----------
+  async function exportWav(kind, take) {
+    if (!S.song && !S.takes.length) return toastMsg('Nada para exportar ainda.', true);
+    if (take) { download(wav(take.buf), `${take.name.replace(/[^\w\- ]+/g, '').trim() || 'gravacao'}.wav`); return; }
+    busyMsg('Montando o arquivo…');
+    try {
+      const sr = S.ctx.sampleRate;
+      const solo = S.takes.some((t) => t.solo);
+      const takes = take ? [take] : S.takes.filter((t) => takeAudible(t) && !t.mute && (!solo || t.solo));
+      const tlEnd = Math.max(kind === 'mix' && S.song ? S.song.play.duration : 0, ...takes.map((t) => takeStart(t) / S.speed + t.buf.duration));
+      const len = Math.ceil((tlEnd + 0.2) * sr);
+      const oc = new OfflineAudioContext(2, len, sr);
+      if (kind === 'mix' && S.song) { const g = oc.createGain(); g.gain.value = +$('stSongVol').value; g.connect(oc.destination); const n = oc.createBufferSource(); n.buffer = S.song.play; n.connect(g); n.start(0); }
+      for (const t of takes) {
+        const ts = takeStart(t) / S.speed, g = oc.createGain(); g.gain.value = take ? 1 : t.vol; g.connect(oc.destination);
+        const n = oc.createBufferSource(); n.buffer = t.buf; n.connect(g);
+        if (ts >= 0) n.start(ts); else n.start(0, -ts);
+      }
+      const out = await oc.startRendering();
+      const name = (take ? take.name : kind === 'mix' ? `${S.song ? S.song.name : 'Gravacao'} - mix` : `${S.song ? S.song.name : 'Gravacao'} - baixo`).replace(/[^\w\- ]+/g, '').trim() || 'gravacao';
+      download(wav(out), `${name}.wav`);
+      setDirty(false);
+    } catch (e) { console.error(e); toastMsg('Não consegui montar o arquivo.', true); }
+    finally { busyMsg(null); }
+  }
+  function wav(buf) { // 24-bit PCM, peak-limited to avoid wrap-around
+    const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate, ab = new ArrayBuffer(44 + n * ch * 3), v = new DataView(ab);
+    const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * ch * 3, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 3, true); v.setUint16(32, ch * 3, true); v.setUint16(34, 24, true); w(36, 'data'); v.setUint32(40, n * ch * 3, true);
+    const data = []; for (let c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+    let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const s = Math.round(clamp(data[c][i], -1, 1) * 8388607); v.setUint8(o, s & 255); v.setUint8(o + 1, (s >> 8) & 255); v.setUint8(o + 2, (s >> 16) & 255); o += 3; }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+
+  // ---------- timeline drawing ----------
+  const LANE_H = { ruler: 30, song: 88, take: 72 };
+  const HEAD = 190;
+  function tlWidth() {
+    const box = $('stScroll'); const avail = Math.max(200, box.clientWidth - HEAD - 2);
+    if (S.fit) S.pxPerSec = avail / songLen();
+    return Math.max(avail, Math.ceil(songLen() * S.pxPerSec));
+  }
+  const xOf = (s) => s * S.pxPerSec;
+  function renderLanes() {
+    const box = $('stLanes');
+    const rows = [];
+    const ruler = document.createElement('div'); ruler.className = 'lane ruler'; ruler.innerHTML = `<div class="lane-h"><span class="hint">Arraste aqui para marcar o loop</span></div><canvas data-kind="ruler"></canvas>`; rows.push(ruler);
+    const song = document.createElement('div'); song.className = 'lane songlane';
+    song.innerHTML = `<div class="lane-h"><b class="ln"></b><span class="lm"></span></div><canvas data-kind="song"></canvas>`;
+    song.querySelector('.ln').textContent = S.song ? S.song.name : 'Música';
+    song.querySelector('.lm').textContent = S.song ? (S.speed !== 1 || S.semis ? `${Math.round(S.speed * 100)}% · ${S.semis > 0 ? '+' : ''}${S.semis} st` : 'original') : 'abra um MP3 ou WAV';
+    rows.push(song);
+    for (const t of S.takes) {
+      const r = document.createElement('div'); r.className = 'lane take' + (takeAudible(t) ? '' : ' off');
+      r.innerHTML = `<div class="lane-h"><input class="tn" maxlength="24" aria-label="Nome da gravação"><div class="tc"><button class="m" title="Mudo" aria-pressed="${t.mute}">M</button><button class="s" title="Solo" aria-pressed="${t.solo}">S</button><input type="range" min="0" max="1.5" step="0.01" aria-label="Volume"><button class="more" title="Mais">⋯</button></div><span class="lm"></span></div><canvas data-kind="take" data-id="${t.id}"></canvas>`;
+      const nm = r.querySelector('.tn'); nm.value = t.name; nm.onchange = () => { t.name = nm.value.trim() || t.name; };
+      r.querySelector('.m').onclick = (e) => { t.mute = !t.mute; e.target.setAttribute('aria-pressed', t.mute); restartIfPlaying(); render(); };
+      r.querySelector('.s').onclick = (e) => { t.solo = !t.solo; e.target.setAttribute('aria-pressed', t.solo); restartIfPlaying(); render(); };
+      const vol = r.querySelector('input[type=range]'); vol.value = t.vol; vol.oninput = () => { t.vol = +vol.value; }; vol.onchange = restartIfPlaying;
+      r.querySelector('.more').onclick = () => takeMenu(t);
+      r.querySelector('.lm').textContent = takeAudible(t) ? fmt(t.buf.duration * t.speed) : `gravada em ${Math.round(t.speed * 100)}%${t.semis ? ` / ${t.semis > 0 ? '+' : ''}${t.semis} st` : ''} · silenciada`;
+      rows.push(r);
+    }
+    if (S.recording) { const r = document.createElement('div'); r.className = 'lane take rec'; r.innerHTML = `<div class="lane-h"><b class="ln">● Gravando…</b><span class="lm">${$('stInput').selectedOptions[0]?.textContent || ''}</span></div><canvas data-kind="live"></canvas>`; rows.push(r); }
+    box.replaceChildren(...rows);
+    box.querySelectorAll('canvas').forEach((cv) => attachCanvas(cv));
+  }
+  function render() {
+    if (!$('studio') || $('studio').hidden) return;
+    const W = tlWidth(); $('stLanes').style.width = `${W + HEAD}px`;
+    $('stLanes').querySelectorAll('canvas').forEach((cv) => drawCanvas(cv, W));
+    const p = curPos();
+    $('stTime').textContent = `${fmt(p)} / ${fmt(S.song ? S.song.dur : songLen())}`;
+    const ph = $('stPlayhead'); ph.style.transform = `translateX(${HEAD + xOf(p)}px)`; ph.style.height = `${$('stLanes').offsetHeight}px`;
+    const lr = $('stLoopReg'); lr.hidden = !(S.loop.b > S.loop.a); lr.classList.toggle('on', S.loop.on);
+    lr.style.transform = `translateX(${HEAD + xOf(S.loop.a)}px)`; lr.style.width = `${Math.max(2, xOf(S.loop.b - S.loop.a))}px`; lr.style.height = `${$('stLanes').offsetHeight}px`;
+    $('stLoop').setAttribute('aria-pressed', S.loop.on); $('stMetro').setAttribute('aria-pressed', S.metro.on);
+    const lockMsg = S.takes.some((t) => !takeAudible(t)) ? 'Algumas gravações foram feitas em outra velocidade ou tom e ficam silenciadas até você voltar para elas.' : '';
+    $('stSpeedHint').textContent = lockMsg;
+  }
+  function drawCanvas(cv, W) {
+    const kind = cv.dataset.kind, H = kind === 'ruler' ? LANE_H.ruler : kind === 'song' ? LANE_H.song : LANE_H.take;
+    const dpr = devicePixelRatio || 1; cv.style.width = `${W}px`; cv.style.height = `${H}px`; cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const sc = $('stScroll'), vis0 = Math.max(0, sc.scrollLeft - HEAD), vis1 = vis0 + sc.clientWidth;
+    if (kind === 'ruler') {
+      g.fillStyle = '#faf9fb'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#6e6a75'; g.strokeStyle = '#dcd8e0'; g.font = '11px system-ui,sans-serif'; g.textAlign = 'left';
+      if (S.metro.on || S.metro.bpmSet) { // bars
+        const bar = 60 / S.metro.bpm * S.metro.sig; let k = Math.floor((0 - S.metro.one) / bar);
+        for (let s = S.metro.one + k * bar; s < songLen(); s += bar, k++) { if (s < 0) continue; const x = Math.round(xOf(s)) + 0.5; if (x < vis0 - 50 || x > vis1 + 50) continue; g.beginPath(); g.moveTo(x, 12); g.lineTo(x, H); g.stroke(); if (xOf(bar) > 22 || k % 4 === 0) g.fillText(String(k + 1), x + 3, 12); }
+      } else {
+        const stepS = [1, 2, 5, 10, 15, 30, 60].find((v) => xOf(v) > 60) || 120;
+        for (let s = 0; s < songLen(); s += stepS) { const x = Math.round(xOf(s)) + 0.5; if (x < vis0 - 60 || x > vis1 + 60) continue; g.beginPath(); g.moveTo(x, 16); g.lineTo(x, H); g.stroke(); g.fillText(fmt(s).replace(/\.\d$/, ''), x + 3, 12); }
+      }
+      return;
+    }
+    g.fillStyle = kind === 'song' ? '#fbfaf9' : '#fff'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#eeebf1'; g.beginPath(); g.moveTo(0, H - 0.5); g.lineTo(W, H - 0.5); g.stroke();
+    if (kind === 'song' && S.song && S.song.peaks) wave(g, S.song.peaks, 0, S.speed, H, '#8f8a99', 'rgba(143,138,153,.16)', vis0, vis1);
+    if (kind === 'take') { const t = S.takes.find((x) => x.id === +cv.dataset.id); if (t) { const on = takeAudible(t) && !t.mute; wave(g, t.peaks, takeStart(t), t.speed, H, on ? '#e0660c' : '#c9c4cf', on ? 'rgba(255,122,26,.14)' : 'rgba(201,196,207,.15)', vis0, vis1); } }
+    if (kind === 'live' && S.recording) {
+      const x0 = xOf(S.recPos), len = S.input.liveLen / S.ctx.sampleRate * S.speed;
+      g.fillStyle = 'rgba(229,72,77,.12)'; g.fillRect(x0, 4, xOf(len), H - 8);
+      const lp = S.input.livePeaks || [];
+      g.strokeStyle = '#e5484d'; g.beginPath();
+      const perPx = 1 / (S.pxPerSec * 0.01) / S.speed; // 10 ms blocks per pixel
+      for (let x = 0, k = 0; k < lp.length / 2; x++) { let lo = 0, hi = 0; const e = Math.min(lp.length / 2, Math.floor((x + 1) * perPx)); for (; k < e; k++) { lo = Math.min(lo, lp[2 * k]); hi = Math.max(hi, lp[2 * k + 1]); } if (x0 + x < vis0 - 2 || x0 + x > vis1 + 2) continue; g.moveTo(x0 + x + 0.5, H / 2 - hi * H * 0.45); g.lineTo(x0 + x + 0.5, H / 2 - lo * H * 0.45 + 0.5); if (e === k && perPx < 1 && k >= lp.length / 2) break; }
+      g.stroke();
+    }
+  }
+  function wave(g, pk, start, speed, H, stroke, fill, vis0, vis1) {
+    const mid = H / 2, amp = H * 0.44, n = pk.data.length / 2;
+    const x0 = Math.max(Math.floor(xOf(start)), Math.floor(vis0) - 2), x1 = Math.min(Math.ceil(xOf(start + n * pk.per * speed)), Math.ceil(vis1) + 2);
+    g.fillStyle = fill; g.fillRect(xOf(start), 3, xOf(n * pk.per * speed), H - 6);
+    g.strokeStyle = stroke; g.lineWidth = 1; g.beginPath();
+    for (let x = x0; x < x1; x++) {
+      const a = Math.floor(((x - xOf(start)) / S.pxPerSec / speed) / pk.per), b = Math.max(a + 1, Math.floor(((x + 1 - xOf(start)) / S.pxPerSec / speed) / pk.per));
+      let lo = 0, hi = 0; for (let k = Math.max(0, a); k < Math.min(n, b); k++) { lo = Math.min(lo, pk.data[2 * k]); hi = Math.max(hi, pk.data[2 * k + 1]); }
+      g.moveTo(x + 0.5, mid - hi * amp); g.lineTo(x + 0.5, mid - lo * amp + 0.5);
+    }
+    g.stroke();
+  }
+  function attachCanvas(cv) {
+    const kind = cv.dataset.kind;
+    const posAt = (e) => clamp((e.clientX - cv.getBoundingClientRect().left) / S.pxPerSec, 0, songLen());
+    if (kind === 'ruler') {
+      let a = null;
+      cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); a = posAt(e); S.loop.a = S.loop.b = a; render(); };
+      cv.onpointermove = (e) => { if (a == null) return; const b = posAt(e); S.loop.a = Math.min(a, b); S.loop.b = Math.max(a, b); render(); };
+      cv.onpointerup = (e) => { if (a == null) return; const b = posAt(e); a = null; if (S.loop.b - S.loop.a < 0.1) { S.loop.b = S.loop.a; S.loop.on = false; seek(b); } else { S.loop.on = true; seek(S.loop.a); } render(); };
+    } else {
+      cv.onpointerdown = (e) => seek(posAt(e));
+    }
+  }
+  function seek(s) { const was = S.playing; if (was) stop(false); S.pos = clamp(s, 0, songLen()); render(); if (was && !S.recording) play(); }
+  function restartIfPlaying() { if (S.playing && !S.recording) { const p = curPos(); stop(false); S.pos = p; play(); } }
+  let rafId = 0;
+  function raf() { cancelAnimationFrame(rafId); const f = () => { render(); if (S.playing) { followPlayhead(); rafId = requestAnimationFrame(f); } }; rafId = requestAnimationFrame(f); }
+  function followPlayhead() { const sc = $('stScroll'), x = HEAD + xOf(curPos()); if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + HEAD) sc.scrollLeft = x - HEAD - 40; }
+
+  // ---------- take menu ----------
+  async function takeMenu(t) {
+    const r = await window.IRBUI.ask(t.name, `${fmt(t.buf.duration)} de gravação.`, [['Fechar', null], ['Apagar', 'del'], ['Baixar WAV', 'wav', 'primary']]);
+    if (r === 'wav') exportWav('take', t);
+    if (r === 'del') { const c = await window.IRBUI.ask('Apagar gravação?', `"${t.name}" vai ser apagada. Isso não tem volta, a menos que você já tenha baixado o WAV.`, [['Cancelar', null], ['Apagar', 'ok', 'primary']]); if (c === 'ok') { S.takes = S.takes.filter((x) => x !== t); restartIfPlaying(); renderLanes(); render(); } }
+  }
+
+  // ---------- UI glue ----------
+  const toastMsg = (m, e) => window.IRBUI.toast(m, e), busyMsg = (m) => window.IRBUI.busy(m);
+  function setDirty(v) { S.dirty = v && (S.takes.length > 0); }
+  function bind() {
+    $('stOpen').onclick = () => $('stFile').click();
+    $('stFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openSong(f); };
+    const studio = $('studio');
+    studio.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); studio.classList.add('over'); } });
+    studio.addEventListener('dragleave', (e) => { if (!studio.contains(e.relatedTarget)) studio.classList.remove('over'); });
+    studio.addEventListener('drop', (e) => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); studio.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) openSong(f); });
+    $('stPlay').onclick = toggle; $('stBack').onclick = () => stop(true); $('stRec').onclick = record;
+    $('stLoop').onclick = () => { if (S.loop.b - S.loop.a < 0.1) { toastMsg('Arraste na régua de cima para marcar o trecho do loop.'); return; } S.loop.on = !S.loop.on; restartIfPlaying(); render(); };
+    $('stMetro').onclick = () => { S.metro.on = !S.metro.on; S.metro.bpmSet = true; S.metro.nextBeat = null; render(); };
+    $('stBpm').onchange = () => { S.metro.bpm = clamp(+$('stBpm').value || 100, 30, 300); $('stBpm').value = S.metro.bpm; S.metro.bpmSet = true; S.metro.nextBeat = null; render(); };
+    let taps = [];
+    $('stTap').onclick = () => { const t = performance.now(); taps = taps.filter((x) => t - x < 2500); taps.push(t); if (taps.length >= 3) { const d = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); S.metro.bpm = Math.round(60000 / d); $('stBpm').value = S.metro.bpm; S.metro.bpmSet = true; S.metro.nextBeat = null; render(); } };
+    $('stSig').onchange = () => { S.metro.sig = +$('stSig').value; render(); };
+    $('stOne').onclick = () => { S.metro.one = curPos(); S.metro.bpmSet = true; S.metro.nextBeat = null; toastMsg('O compasso 1 começa aqui.'); render(); };
+    $('stCount').onchange = () => { S.metro.count = $('stCount').checked; };
+    $('stMetroVol').oninput = () => { S.metro.vol = +$('stMetroVol').value; if (S.metroGain) S.metroGain.gain.value = S.metro.vol; };
+    $('stSongVol').oninput = () => { if (S.songGain) S.songGain.gain.value = +$('stSongVol').value; };
+    let spT; const speedChanged = () => {
+      S.speed = +$('stSpeed').value / 100; $('stSpeedVal').textContent = `${$('stSpeed').value}%`;
+      S.semis = +$('stPitch').value; $('stPitchVal').textContent = `${S.semis > 0 ? '+' : ''}${S.semis}`;
+      clearTimeout(spT); spT = setTimeout(async () => { await ensureCtx(); await reprocess(); renderLanes(); render(); }, 250);
+    };
+    $('stSpeed').oninput = speedChanged; $('stPitch').oninput = speedChanged;
+    $('stSpeedReset').onclick = () => { $('stSpeed').value = 100; $('stPitch').value = 0; speedChanged(); };
+    $('stZoom').oninput = () => { S.fit = false; const sc = $('stScroll'), center = (sc.scrollLeft + sc.clientWidth / 2 - HEAD) / S.pxPerSec; S.pxPerSec = Math.pow(2, +$('stZoom').value) * 8; render(); sc.scrollLeft = center * S.pxPerSec - sc.clientWidth / 2 + HEAD; };
+    $('stFit').onclick = () => { S.fit = true; $('stScroll').scrollLeft = 0; render(); };
+    $('stScroll').addEventListener('scroll', () => { if (!S.playing) render(); }, { passive: true });
+    $('stInput').onchange = () => openInput($('stInput').value);
+    $('stInputScan').onclick = listInputs;
+    $('stMonitor').onchange = () => { if (S.input.mon) S.input.mon.gain.value = $('stMonitor').checked ? 1 : 0; };
+    $('stLat').oninput = () => { S.input.userMs = +$('stLat').value; $('stLatVal').textContent = `${S.input.userMs > 0 ? '+' : ''}${S.input.userMs} ms`; render(); };
+    $('stLat').onchange = restartIfPlaying;
+    $('stCal').onclick = calibrate;
+    $('stExportMix').onclick = () => exportWav('mix'); $('stExportBass').onclick = () => exportWav('bass');
+    window.addEventListener('keydown', (e) => {
+      if ($('studio').hidden || e.target.closest('input,select,textarea,dialog')) return;
+      if (e.target.tagName === 'BUTTON') e.target.blur();
+      if (e.code === 'Space') { e.preventDefault(); toggle(); } else if (e.key === 'r' || e.key === 'R') record(); else if (e.key === 'l' || e.key === 'L') $('stLoop').click(); else if (e.key === 'Home' || e.key === 'Enter') stop(true);
+    });
+    window.addEventListener('resize', () => render());
+    window.addEventListener('beforeunload', (e) => { if (S.takes.length && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  }
+  let shown = false;
+  function show() {
+    if (!shown) { shown = true; bind(); renderLanes(); }
+    requestAnimationFrame(() => { renderLanes(); render(); });
+    if (navigator.mediaDevices && !S.input.stream) listInputs().catch(() => {});
+  }
+  return { show, S, _exportWav: exportWav, _openSong: openSong };
+})();
+</script>
+<script>'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
   const S = { dev: null, mode: 'off', names: [], active: 0, w: null, eqRaw: null, dirty: false, thumbs: {}, irDb: null, newIr: null, transport: null };
@@ -734,7 +1446,7 @@ if (typeof module !== 'undefined') module.exports = makeSimulator;
     if (mode === 'demo') { S.transport = makeSimulator(IRB, { names: DEMO_NAMES, active: 11, delay: 2, seeds: DEMO_NAMES.map((_, i) => Math.min(i, 13) + 1) }); S.devName = 'IR-BOX (simulado)'; }
     else { const c = await connectMidi(); S.transport = c.t; S.devName = c.name; }
     S.mode = mode; S.dev = new IRB.Device(S.transport); S.thumbs = {};
-    $('welcome').hidden = true; $('app').hidden = false; document.body.classList.remove('offline');
+    document.body.classList.remove('offline'); showView('pedal');
     setStatus(mode === 'demo' ? 'demo' : 'on', mode === 'demo' ? 'Simulação (sem pedal)' : 'Conectado');
     $('devname').textContent = S.devName + (mode === 'demo' ? ' · nada aqui vai para o pedal' : '');
     $('btnDiag').disabled = false; $('btnConnect').textContent = mode === 'demo' ? 'Conectar o pedal' : 'Reconectar';
@@ -1132,6 +1844,18 @@ if (typeof module !== 'undefined') module.exports = makeSimulator;
   $('btnConnect').onclick = connect; $('btnConnect2').onclick = connect; $('btnDemo').onclick = demo; $('btnDemo2').onclick = demo;
   window.addEventListener('beforeunload', (e) => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   if (/[?&]demo\b/.test(location.search)) demo();
+  // ---------- views: Pedal / Estúdio ----------
+  window.IRBUI = { ask, toast, busy };
+  function showView(v) {
+    const studio = v === 'studio';
+    document.body.classList.toggle('view-studio', studio);
+    $('tabPedal').setAttribute('aria-pressed', !studio); $('tabStudio').setAttribute('aria-pressed', studio);
+    $('studio').hidden = !studio;
+    if (studio) { $('welcome').hidden = true; $('app').hidden = true; Studio.show(); }
+    else { const on = !!S.dev; $('welcome').hidden = on; $('app').hidden = !on; if (on) requestAnimationFrame(drawChart); }
+  }
+  $('tabPedal').onclick = () => showView('pedal'); $('tabStudio').onclick = () => showView('studio'); $('btnStudio2').onclick = () => showView('studio');
+  if (/[?&]studio\b/.test(location.search)) showView('studio');
   window.__irbox = S;
 })();
 </script>
