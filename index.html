@@ -274,6 +274,8 @@ button.small2{min-height:34px;padding:5px 10px;font-size:13px}
 .studio{overflow-x:hidden}
 .st-bpm{display:flex;gap:6px;flex-wrap:wrap}
 .num input[type=number]#stBpm{width:72px}
+.lane.partslane canvas{cursor:copy}
+.st-inrow select#stVoice{min-width:0}
 </style>
 </head>
 <body class="offline">
@@ -421,6 +423,14 @@ button.small2{min-height:34px;padding:5px 10px;font-size:13px}
         <div class="st-proc"><button id="stSpeedReset" class="ghost small2">Voltar ao original</button><span id="stProc" class="hint" hidden>Processando…</span></div>
         <p class="hint" id="stSpeedHint"></p>
         <label class="row">Volume <input type="range" id="stSongVol" min="0" max="1.5" step="0.01" value="1"></label>
+      </div>
+      <div class="card st-box">
+        <h3>Guia falada</h3>
+        <label class="sw"><input type="checkbox" id="stGuideOn" checked> Anunciar as partes e contar antes de tocar</label>
+        <div class="st-inrow"><select id="stVoice" aria-label="Voz da guia"></select><button id="stVoiceTest" class="ghost small2">Testar</button></div>
+        <label class="row">Volume da voz <input type="range" id="stGuideVol" min="0" max="1" step="0.05" value="1"></label>
+        <div class="st-bpm"><button id="stSuggest" class="ghost small2">Sugerir partes</button><button id="stClearParts" class="ghost small2">Limpar partes</button></div>
+        <p class="hint" id="stGuideInfo">Ao abrir uma música, o app sugere as partes. Na faixa "Partes": clique no vazio para criar, clique na linha de uma parte para renomear ou apagar, arraste a linha para mover. As partes encaixam no começo do compasso.</p>
       </div>
       <div class="card st-box">
         <h3>Entrada do baixo</h3>
@@ -905,7 +915,66 @@ const Studio = (() => {
     let first = (bestPh + bar * bestP) / fps + lagMs; const barS2 = 4 * bestP / fps; while (first - barS2 > 0) first -= barS2;
     return { bpm: fps * 60 / bestP, first, conf };
   }
+  // song sections: bar-synchronous chroma + loudness + brightness -> self-similarity -> novelty peaks -> labels
+  function sections(chs, sr, bpm, one, sig) {
+    const D = 4, n = Math.floor(chs[0].length / D), x = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = 0; for (const c of chs) for (let k = 0; k < D; k++) v += c[i * D + k]; x[i] = v / (D * chs.length); }
+    const fs = sr / D, N = 4096, H = 1024, F = Math.floor((n - N) / H);
+    const barS = 60 / bpm * sig, nb = Math.floor((n / fs - Math.max(0, one)) / barS);
+    if (nb < 12 || F < 8) return null;
+    const win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    const re = new Float32Array(N), im = new Float32Array(N);
+    const binPc = new Int8Array(N / 2).fill(-1);
+    for (let k = 1; k < N / 2; k++) { const f = k * fs / N; if (f >= 55 && f <= 2000) binPc[k] = ((Math.round(12 * Math.log2(f / 440)) % 12) + 12 + 9) % 12; }
+    const feats = []; // per bar: [12 chroma, loud, bright]
+    for (let b = 0; b < nb; b++) feats.push({ c: new Float64Array(12), loud: 0, bright: 0, n: 0 });
+    for (let f = 0; f < F; f++) {
+      const tc = (f * H + N / 2) / fs, b = Math.floor((tc - one) / barS); if (b < 0 || b >= nb) continue;
+      let e = 0; for (let i = 0; i < N; i++) { const v = x[f * H + i]; re[i] = v * win[i]; im[i] = 0; e += v * v; }
+      fft(re, im); let num = 0, den = 0; const fb = feats[b];
+      for (let k = 1; k < N / 2; k++) { const m = Math.hypot(re[k], im[k]); num += k * m; den += m; if (binPc[k] >= 0) fb.c[binPc[k]] += Math.log(1 + m); }
+      fb.loud += Math.log(1e-9 + e / N); fb.bright += den ? num / den : 0; fb.n++;
+    }
+    const L = [], B = [];
+    for (const fb of feats) { const k = Math.max(1, fb.n); L.push(fb.loud / k); B.push(fb.bright / k); let s = 0; for (const v of fb.c) s += v * v; s = Math.sqrt(s) || 1; for (let i = 0; i < 12; i++) fb.c[i] /= s; }
+    const z = (a) => { const m = a.reduce((p, q) => p + q, 0) / a.length, sd = Math.sqrt(a.reduce((p, q) => p + (q - m) * (q - m), 0) / a.length) || 1; return a.map((v) => (v - m) / sd); };
+    const zl = z(L), zb = z(B);
+    const vec = feats.map((fb, i) => { const v = Array.from(fb.c); v.push(0.35 * zl[i], 0.25 * zb[i]); const s = Math.sqrt(v.reduce((p, q) => p + q * q, 0)) || 1; return v.map((q) => q / s); });
+    const sim = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+    const S = []; for (let i = 0; i < nb; i++) { S.push(new Float32Array(nb)); for (let j = 0; j < nb; j++) S[i][j] = sim(vec[i], vec[j]); }
+    const K = 4, nov = new Float32Array(nb + 1);
+    for (let k = 1; k < nb; k++) { let s = 0, c = 0;
+      for (let i = -K; i < K; i++) for (let j = -K; j < K; j++) { const a = k + i, b = k + j; if (a < 0 || b < 0 || a >= nb || b >= nb) continue;
+        const g = Math.exp(-((i + 0.5) ** 2 + (j + 0.5) ** 2) / (2 * (K / 2) ** 2)), sign = (i < 0) === (j < 0) ? 1 : -1; s += sign * g * S[a][b]; c += g; }
+      nov[k] = c ? s / c : 0; }
+    const w = (k) => nov[k] * (k % 4 === 0 ? 1.3 : k % 2 === 0 ? 1.1 : 1);
+    const vals = Array.from(nov).slice(1, nb), mean = vals.reduce((p, q) => p + q, 0) / vals.length, sd = Math.sqrt(vals.reduce((p, q) => p + (q - mean) ** 2, 0) / vals.length);
+    let cand = []; for (let k = 2; k < nb - 1; k++) { let peak = true; for (let d = -2; d <= 2; d++) if (d && k + d > 0 && k + d < nb && w(k + d) > w(k)) peak = false; if (peak && nov[k] > mean + 0.15 * sd) cand.push(k); }
+    cand.sort((a, b) => w(b) - w(a)); const bounds = [];
+    for (const k of cand) if (bounds.every((q) => Math.abs(q - k) >= 4)) bounds.push(k);
+    bounds.sort((a, b) => a - b); const edges = [0, ...bounds, nb];
+    const segs = []; for (let i = 0; i + 1 < edges.length; i++) { const a = edges[i], b = edges[i + 1]; const m = new Array(vec[0].length).fill(0); let ld = 0; for (let k = a; k < b; k++) { vec[k].forEach((v, j) => (m[j] += v)); ld += zl[k]; } const s = Math.sqrt(m.reduce((p, q) => p + q * q, 0)) || 1; segs.push({ a, b, v: m.map((q) => q / s), loud: ld / (b - a) }); }
+    // segments that sound alike share a group: block similarity along the diagonal (allows different lengths)
+    const blockSim = (p, q) => { const len = Math.min(p.b - p.a, q.b - q.a); let s = 0; for (let k = 0; k < len; k++) s += S[p.a + k][q.a + k]; return s / len; };
+    let g = 0; for (const sg of segs) { if (sg.g != null) continue; sg.g = g; for (const o of segs) if (o.g == null && blockSim(sg, o) > 0.9 && sim(sg.v, o.v) > 0.97) o.g = g; g++; }
+    const groups = {}; segs.forEach((sg, i) => (groups[sg.g] = groups[sg.g] || []).push(i));
+    const rep = Object.values(groups).filter((ix) => ix.length >= 2).map((ix) => ({ ix, loud: ix.reduce((p, i) => p + segs[i].loud, 0) / ix.length }));
+    rep.sort((a, b) => b.loud - a.loud);
+    const name = new Array(segs.length).fill(null), last = segs.length - 1;
+    const inner = (r) => r.ix.filter((i) => i !== 0 && i !== last); // intro/outro often reuse a theme; don't let them decide
+    const rep2 = rep.filter((r) => inner(r).length >= 2);
+    if (rep2.length) rep2[0].ix.forEach((i) => (name[i] = 'Refrão'));
+    if (rep2.length > 1) { const v = rep2.slice(1).sort((a, b) => inner(a)[0] - inner(b)[0])[0]; inner(v).forEach((i) => (name[i] = 'Verso')); }
+    if (name[0] !== 'Refrão') name[0] = 'Intro';
+    if (last > 0 && name[last] !== 'Refrão') name[last] = 'Final';
+    segs.forEach((sg, i) => { if (name[i]) return;
+      else if (name[i + 1] === 'Refrão' && sg.b - sg.a <= 4) name[i] = 'Pré-refrão';
+      else if (groups[sg.g].length >= 2) name[i] = 'Parte ' + String.fromCharCode(65 + sg.g);
+      else name[i] = segs.slice(0, i).some((q, j) => name[j] === 'Ponte') ? 'Solo' : 'Ponte'; });
+    return segs.map((sg, i) => ({ bar: sg.a, name: name[i] }));
+  }
   onmessage = (e) => {
+    if (e.data.kind === 'sections') { postMessage({ id: e.data.id, sections: sections(e.data.chs, e.data.sr, e.data.bpm, e.data.one, e.data.sig) }); return; }
     if (e.data.kind === 'tempo') { postMessage({ id: e.data.id, tempo: tempo(e.data.chs, e.data.sr) }); return; }
     const { id, chs, speed, semis } = e.data, ratio = Math.pow(2, semis / 12);
     let out = chs;
@@ -925,6 +994,16 @@ const Studio = (() => {
     });
   }
 
+  function sectionsAsync(buf, bpm, one, sig) {
+    if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+    const id = ++jobId, chs = [];
+    for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c).slice());
+    return new Promise((res) => {
+      const h = (e) => { if (e.data.id !== id) return; worker.removeEventListener('message', h); res(e.data.sections); };
+      worker.addEventListener('message', h);
+      worker.postMessage({ kind: 'sections', id, chs, sr: buf.sampleRate, bpm, one, sig }, chs.map((c) => c.buffer));
+    });
+  }
   function tempoAsync(buf) {
     if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
     const id = ++jobId, chs = [];
@@ -970,6 +1049,7 @@ const Studio = (() => {
     metro: { on: false, bpm: 100, sig: 4, one: 0, vol: 0.6, count: true, nextBeat: 0 },
     input: { stream: null, src: null, node: null, mon: null, an: null, deviceId: '', chunks: [], liveLen: 0, latencyMs: 0, userMs: 0 },
     pxPerSec: 40, fit: true, dirty: false,
+    marks: [], markId: 0, guide: { on: true, voice: null, vol: 1, timers: [], done: new Set() },
   };
   const songLen = () => Math.max(S.song ? S.song.dur : 30, ...S.takes.map((t) => takeStart(t) + t.buf.duration * t.speed), S.recording && S.recPos != null ? S.recPos + S.input.liveLen / S.ctx.sampleRate * S.speed + 5 : 0);
   const takeStart = (t) => t.pos - (S.input.latencyMs + S.input.userMs) / 1000 * t.speed;
@@ -998,9 +1078,95 @@ const Studio = (() => {
     if (!t) { $('stBpmInfo').textContent = 'Não consegui detectar o BPM. Use o Tap.'; return; }
     const bpm = Math.round(t.bpm * 10) / 10;
     S.metro.bpm = bpm; S.metro.one = t.first; S.metro.bpmSet = true; S.metro.nextBeat = null; $('stBpm').value = bpm;
+    if (!S.marks.length) suggestSections(true);
     $('stBpmInfo').textContent = `BPM detectado: ${String(bpm).replace('.', ',')}. Se o clique ficar no dobro ou na metade, use ÷2 ou ×2. Se o "1" cair no tempo errado, toque a música até o 1 e clique em "1 aqui".`;
     render();
   }
+
+  // ---------- song sections (markers) ----------
+  const PART_NAMES = ['Intro', 'Verso', 'Pré-refrão', 'Refrão', 'Ponte', 'Solo', 'Coro', 'Interlúdio', 'Final'];
+  const PART_COLORS = { 'Intro': '#8f8a99', 'Verso': '#3e7bd6', 'Pré-refrão': '#1f9e8f', 'Refrão': '#ff7a1a', 'Ponte': '#7c5cff', 'Solo': '#d6409f', 'Coro': '#e0a100', 'Interlúdio': '#5a9e3a', 'Final': '#5e5868' };
+  const partColor = (n) => PART_COLORS[n] || ['#3e7bd6', '#1f9e8f', '#7c5cff', '#d6409f', '#e0a100'][[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
+  const barLen = () => 60 / S.metro.bpm * S.metro.sig;
+  const snap = (s) => (S.metro.bpmSet ? S.metro.one + Math.round((s - S.metro.one) / barLen()) * barLen() : Math.round(s * 10) / 10);
+  const sortMarks = () => S.marks.sort((a, b) => a.pos - b.pos);
+  const barNo = (s) => Math.round((s - S.metro.one) / barLen()) + 1;
+  async function suggestSections(auto) {
+    if (!S.song) return toastMsg('Abra uma música primeiro.', true);
+    if (!S.metro.bpmSet) return toastMsg('Detecte ou marque o BPM primeiro.', true);
+    if (!auto && S.marks.length) { const r = await window.IRBUI.ask('Sugerir partes de novo?', 'As partes marcadas agora vão ser trocadas pela sugestão do app.', [['Cancelar', null], ['Sugerir', 'ok', 'primary']]); if (r !== 'ok') return; }
+    $('stGuideInfo').textContent = 'Procurando as partes da música…';
+    const segs = await sectionsAsync(S.song.raw, S.metro.bpm, S.metro.one, S.metro.sig);
+    if (!segs || !segs.length) { $('stGuideInfo').textContent = 'Não consegui separar as partes desta música. Marque na mão, clicando na faixa "Partes".'; return; }
+    S.marks = segs.map((g) => ({ id: ++S.markId, pos: Math.max(0, S.metro.one + g.bar * barLen()), name: g.name }));
+    if (S.marks[0].pos > 0.05 && S.marks[0].pos < barLen() * 0.5) S.marks[0].pos = 0;
+    sortMarks(); renderLanes(); render();
+    $('stGuideInfo').textContent = `Sugeri ${segs.length} partes. Confira ouvindo e corrija: clique na linha de uma parte para renomear ou apagar, arraste para mover, clique no vazio para criar.`;
+  }
+  async function editMark(m, isNew) {
+    const box = document.createElement('div');
+    box.innerHTML = `<label class="dlgfield">Nome da parte<select id="mkSel"></select></label><label class="dlgfield" id="mkOtherL" hidden>Outro nome<input type="text" id="mkOther" maxlength="20"></label>`;
+    const sel = box.querySelector('#mkSel');
+    [...PART_NAMES, 'Outro nome…'].forEach((n) => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.append(o); });
+    const known = PART_NAMES.includes(m.name); sel.value = known ? m.name : 'Outro nome…';
+    const other = box.querySelector('#mkOther'), otherL = box.querySelector('#mkOtherL'); other.value = known ? '' : m.name; otherL.hidden = known;
+    sel.onchange = () => { otherL.hidden = sel.value !== 'Outro nome…'; if (!otherL.hidden) other.focus(); };
+    const where = S.metro.bpmSet ? `compasso ${barNo(m.pos)} (${fmt(m.pos)})` : fmt(m.pos);
+    const btns = isNew ? [['Cancelar', null], ['Criar', 'ok', 'primary']] : [['Fechar', null], ['Apagar', 'del'], ['Salvar', 'ok', 'primary']];
+    const r = await window.IRBUI.ask(isNew ? 'Nova parte' : 'Parte da música', `Começa no ${where}.`, btns, box);
+    if (r === 'del') S.marks = S.marks.filter((x) => x !== m);
+    if (r === 'ok') { m.name = sel.value === 'Outro nome…' ? (other.value.trim() || 'Parte') : sel.value; if (isNew) S.marks.push(m); sortMarks(); }
+    renderLanes(); render();
+  }
+
+  // ---------- spoken guide (Windows/Edge voices through speechSynthesis) ----------
+  const tts = window.speechSynthesis;
+  const LAT_KEY = 'irbox-guide-lat';
+  let voiceLat = {}; try { voiceLat = JSON.parse(localStorage.getItem(LAT_KEY) || '{}'); } catch (e) { /* no storage */ }
+  function voices() { return tts ? tts.getVoices().filter((v) => /^pt(-|_)?br/i.test(v.lang) || /portugu.*bra/i.test(v.name)) : []; }
+  function fillVoices() {
+    const sel = $('stVoice'); if (!sel) return;
+    const vs = voices(); if (!vs.length) { sel.replaceChildren(new Option('Nenhuma voz em português encontrada', '')); return; }
+    const female = /francisca|thalita|maria|luciana|fernanda|leticia|let[ií]cia|vit[oó]ria|raquel|camila|brenda|elza|giovanna|leila|manuela|yara/i;
+    sel.replaceChildren(...vs.map((v) => new Option(v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*Portuguese.*$/i, '') + (v.localService ? '' : ' (online)'), v.voiceURI)));
+    let pick = null; try { pick = localStorage.getItem('irbox-guide-voice'); } catch (e) { /* ok */ }
+    const def = vs.find((v) => v.voiceURI === pick) || vs.find((v) => female.test(v.name) && /natural|online/i.test(v.name)) || vs.find((v) => female.test(v.name)) || vs[0];
+    sel.value = def.voiceURI; S.guide.voice = def;
+  }
+  if (tts) { tts.onvoiceschanged = fillVoices; }
+  const voiceKey = () => (S.guide.voice ? S.guide.voice.voiceURI : 'x');
+  const latOf = () => voiceLat[voiceKey()] ?? (S.guide.voice && !S.guide.voice.localService ? 0.35 : 0.15);
+  function say(text, delayMs) {
+    if (!tts || !S.guide.voice) return;
+    const go = () => {
+      const u = new SpeechSynthesisUtterance(text); u.voice = S.guide.voice; u.lang = S.guide.voice.lang; u.rate = 1.15; u.volume = S.guide.vol;
+      const t0 = performance.now();
+      u.onstart = () => { const d = (performance.now() - t0) / 1000; if (d < 2) { voiceLat[voiceKey()] = 0.7 * latOf() + 0.3 * d; try { localStorage.setItem(LAT_KEY, JSON.stringify(voiceLat)); } catch (e) { /* ok */ } } };
+      tts.speak(u);
+    };
+    if (delayMs <= 0) go(); else S.guide.timers.push(setTimeout(go, delayMs));
+  }
+  // speak at context time tc (audible time); speech starts ~lat after speak()
+  function sayAt(text, tc) { const out = S.ctx.outputLatency || S.ctx.baseLatency || 0; say(text, (tc - now() + out - latOf()) * 1000); }
+  function guideStop() { S.guide.timers.forEach(clearTimeout); S.guide.timers = []; S.guide.done.clear(); if (tts) tts.cancel(); }
+  const NUM = ['um', 'dois', 'três', 'quatro', 'cinco', 'seis'];
+  function guideTick(t) {
+    if (!S.guide.on || !S.marks.length || !S.metro.bpmSet) return;
+    const seg = S.seg, bar = barLen(), beat = bar / S.metro.sig, beatCtx = beat / S.speed;
+    for (const m of S.marks) {
+      if (m.pos <= seg.from + 1e-3 || m.pos > seg.to) continue;
+      const cue = m.pos - bar;
+      const words = [[cue, m.name]];
+      for (let i = 1; i < S.metro.sig; i++) if (i >= 2 || beatCtx >= 0.62) words.push([cue + i * beat, NUM[i]]);
+      words.forEach(([sp, w], i) => {
+        const key = `${seg.when}|${m.id}|${i}`; if (S.guide.done.has(key)) return;
+        const tc = seg.when + (sp - seg.from) / S.speed;
+        if (tc < t - 0.03 || tc > t + 1.2) return;
+        S.guide.done.add(key); sayAt(w, tc);
+      });
+    }
+  }
+  const sectionAt = (s) => { let cur = null; for (const m of S.marks) if (m.pos <= s + barLen() * 0.25) cur = m; return cur; };
 
   // ---------- song ----------
   async function openSong(file) {
@@ -1070,11 +1236,14 @@ const Studio = (() => {
   async function play() {
     if (S.playing || S.processing) return;
     await ensureCtx();
-    const countIn = S.recording && S.metro.count;
+    const voiceIn = S.guide.on && S.metro.bpmSet && S.marks.length > 0 && !!S.guide.voice;
+    const countIn = (S.recording && S.metro.count) || voiceIn;
     let start = now() + 0.08;
-    if (countIn) { // one bar of clicks before the take starts
+    guideStop();
+    if (countIn) { // one bar of clicks (and the spoken count) before the music starts
       const beat = 60 / (S.metro.bpm * S.speed);
-      for (let i = 0; i < S.metro.sig; i++) click(start + i * beat, i === 0);
+      if (voiceIn) { const sec = sectionAt(S.pos); if (sec) { sayAt(sec.name, start + 0.1); start += Math.max(1.1, beat); } }
+      for (let i = 0; i < S.metro.sig; i++) { click(start + i * beat, i === 0); if (voiceIn) sayAt(NUM[i], start + i * beat); }
       start += beat * S.metro.sig;
     }
     S.t0 = start; S.s0 = S.pos; S.playing = true;
@@ -1114,6 +1283,7 @@ const Studio = (() => {
         S.metro.nextBeat = sb + beat;
       }
     }
+    guideTick(t);
     // end of song when not looping/recording
     if (!S.seg.looping && !S.recording && S.song && curPos() > songLen() + 0.2) stop(false, true);
   }
@@ -1127,7 +1297,7 @@ const Studio = (() => {
     if (!S.playing) { if (rewind) { S.pos = S.loop.on ? S.loop.a : 0; render(); } return; }
     const p = curPos();
     S.nodes.forEach((n) => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) { /* already stopped */ } });
-    S.nodes = []; S.playing = false; clearInterval(S.schedTimer);
+    S.nodes = []; S.playing = false; clearInterval(S.schedTimer); guideStop();
     if (S.recording) finishCapture();
     S.pos = toStart ? 0 : rewind ? (S.loop.on ? S.loop.a : 0) : clamp(p, 0, songLen());
     $('stPlay').classList.remove('on'); $('stPlay').setAttribute('aria-label', 'Tocar'); $('stPlayIcon').textContent = '▶';
@@ -1305,7 +1475,7 @@ const Studio = (() => {
   function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
 
   // ---------- timeline drawing ----------
-  const LANE_H = { ruler: 30, song: 88, take: 72 };
+  const LANE_H = { ruler: 30, parts: 36, song: 88, take: 72 };
   const HEAD = 190;
   function tlWidth() {
     const box = $('stScroll'); const avail = Math.max(200, box.clientWidth - HEAD - 2);
@@ -1317,6 +1487,9 @@ const Studio = (() => {
     const box = $('stLanes');
     const rows = [];
     const ruler = document.createElement('div'); ruler.className = 'lane ruler'; ruler.innerHTML = `<div class="lane-h"><span class="hint">Arraste aqui para marcar o loop</span></div><canvas data-kind="ruler"></canvas>`; rows.push(ruler);
+    const parts = document.createElement('div'); parts.className = 'lane partslane';
+    parts.innerHTML = `<div class="lane-h"><b class="ln">Partes</b><span class="lm">${S.marks.length ? `${S.marks.length} partes · guia ${S.guide.on ? 'ligada' : 'desligada'}` : 'clique para marcar'}</span></div><canvas data-kind="parts"></canvas>`;
+    rows.push(parts);
     const song = document.createElement('div'); song.className = 'lane songlane';
     song.innerHTML = `<div class="lane-h"><b class="ln"></b><span class="lm"></span></div><canvas data-kind="song"></canvas>`;
     song.querySelector('.ln').textContent = S.song ? S.song.name : 'Música';
@@ -1351,7 +1524,7 @@ const Studio = (() => {
     $('stSpeedHint').textContent = lockMsg;
   }
   function drawCanvas(cv, W) {
-    const kind = cv.dataset.kind, H = kind === 'ruler' ? LANE_H.ruler : kind === 'song' ? LANE_H.song : LANE_H.take;
+    const kind = cv.dataset.kind, H = kind === 'ruler' ? LANE_H.ruler : kind === 'parts' ? LANE_H.parts : kind === 'song' ? LANE_H.song : LANE_H.take;
     const dpr = devicePixelRatio || 1; cv.style.width = `${W}px`; cv.style.height = `${H}px`; cv.width = W * dpr; cv.height = H * dpr;
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const sc = $('stScroll'), vis0 = Math.max(0, sc.scrollLeft - HEAD), vis1 = vis0 + sc.clientWidth;
@@ -1365,6 +1538,19 @@ const Studio = (() => {
         const stepS = [1, 2, 5, 10, 15, 30, 60].find((v) => xOf(v) > 60) || 120;
         for (let s = 0; s < songLen(); s += stepS) { const x = Math.round(xOf(s)) + 0.5; if (x < vis0 - 60 || x > vis1 + 60) continue; g.beginPath(); g.moveTo(x, 16); g.lineTo(x, H); g.stroke(); g.fillText(fmt(s).replace(/\.\d$/, ''), x + 3, 12); }
       }
+      return;
+    }
+    if (kind === 'parts') {
+      g.fillStyle = '#fbfaf9'; g.fillRect(0, 0, W, H);
+      const end = songLen();
+      S.marks.forEach((m, i) => {
+        const x0 = xOf(m.pos), x1 = xOf(i + 1 < S.marks.length ? S.marks[i + 1].pos : end), c = partColor(m.name);
+        g.fillStyle = c + '26'; g.fillRect(x0, 3, Math.max(1, x1 - x0 - 1), H - 6);
+        g.fillStyle = c; g.fillRect(x0, 3, 3, H - 6);
+        g.save(); g.beginPath(); g.rect(x0, 0, Math.max(0, x1 - x0 - 4), H); g.clip();
+        g.fillStyle = '#17151b'; g.font = '700 12px system-ui,sans-serif'; g.textAlign = 'left'; g.fillText(m.name, x0 + 8, H / 2 + 4); g.restore();
+      });
+      if (S.drag && S.drag.mark) { g.fillStyle = '#17151b'; g.fillRect(xOf(S.drag.mark.pos) - 1, 0, 2, H); }
       return;
     }
     g.fillStyle = kind === 'song' ? '#fbfaf9' : '#fff'; g.fillRect(0, 0, W, H);
@@ -1401,6 +1587,15 @@ const Studio = (() => {
       cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); a = posAt(e); S.loop.a = S.loop.b = a; render(); };
       cv.onpointermove = (e) => { if (a == null) return; const b = posAt(e); S.loop.a = Math.min(a, b); S.loop.b = Math.max(a, b); render(); };
       cv.onpointerup = (e) => { if (a == null) return; const b = posAt(e); a = null; if (S.loop.b - S.loop.a < 0.1) { S.loop.b = S.loop.a; S.loop.on = false; seek(b); } else { S.loop.on = true; seek(S.loop.a); } render(); };
+    } else if (kind === 'parts') {
+      const near = (e) => { const x = e.clientX - cv.getBoundingClientRect().left; return S.marks.find((m) => Math.abs(xOf(m.pos) - x) <= 7); };
+      cv.onpointermove = (e) => { if (!S.drag) cv.style.cursor = near(e) ? 'ew-resize' : 'copy'; };
+      cv.onpointerdown = (e) => { const m = near(e); cv.setPointerCapture(e.pointerId); S.drag = { mark: m, x: e.clientX, moved: false }; };
+      cv.addEventListener('pointermove', (e) => { const d = S.drag; if (!d || !d.mark) return; if (Math.abs(e.clientX - d.x) > 4) d.moved = true; if (d.moved) { d.mark.pos = Math.max(0, snap(posAt(e))); render(); } });
+      cv.onpointerup = (e) => { const d = S.drag; S.drag = null; if (!d) return;
+        if (d.mark && d.moved) { sortMarks(); render(); return; }
+        if (d.mark) { editMark(d.mark, false); return; }
+        editMark({ id: ++S.markId, pos: Math.max(0, snap(posAt(e))), name: 'Verso' }, true); };
     } else {
       cv.onpointerdown = (e) => seek(posAt(e));
     }
@@ -1437,6 +1632,13 @@ const Studio = (() => {
     $('stSig').onchange = () => { S.metro.sig = +$('stSig').value; render(); };
     $('stOne').onclick = () => { S.metro.one = curPos(); S.metro.bpmSet = true; S.metro.nextBeat = null; toastMsg('O compasso 1 começa aqui.'); render(); };
     $('stDetect').onclick = detectTempo;
+    $('stSuggest').onclick = () => suggestSections(false);
+    $('stClearParts').onclick = async () => { if (!S.marks.length) return; const r = await window.IRBUI.ask('Apagar todas as partes?', 'As marcações de Intro, Verso, Refrão etc. vão sumir.', [['Cancelar', null], ['Apagar', 'ok', 'primary']]); if (r === 'ok') { S.marks = []; renderLanes(); render(); } };
+    $('stGuideOn').onchange = () => { S.guide.on = $('stGuideOn').checked; if (!S.guide.on) guideStop(); renderLanes(); };
+    $('stVoice').onchange = () => { S.guide.voice = voices().find((v) => v.voiceURI === $('stVoice').value) || null; try { localStorage.setItem('irbox-guide-voice', $('stVoice').value); } catch (e) { /* ok */ } };
+    $('stGuideVol').oninput = () => { S.guide.vol = +$('stGuideVol').value; };
+    $('stVoiceTest').onclick = () => { if (!S.guide.voice) return toastMsg('Nenhuma voz em português no sistema.', true); say('Refrão, dois, três, quatro', 0); };
+    fillVoices();
     $('stHalf').onclick = () => { S.metro.bpm = Math.round(S.metro.bpm / 2 * 10) / 10; $('stBpm').value = S.metro.bpm; S.metro.nextBeat = null; render(); };
     $('stDouble').onclick = () => { S.metro.bpm = Math.round(S.metro.bpm * 2 * 10) / 10; $('stBpm').value = S.metro.bpm; S.metro.nextBeat = null; render(); };
     $('stCount').onchange = () => { S.metro.count = $('stCount').checked; };
